@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Acceso protegido a Media Tracker." />
+    <title>Iniciar sesión | Media Tracker</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fdf9f0; color: #1c1c16; }
+      main { box-sizing: border-box; width: min(100% - 2rem, 26rem); padding: 2rem; background: #fff; border: 1px solid #d9c1c2; border-radius: .75rem; }
+      h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
+      p { color: #534344; line-height: 1.5; }
+      label { display: block; margin: 1.25rem 0 .4rem; font-weight: 600; }
+      input { box-sizing: border-box; width: 100%; padding: .75rem; border: 1px solid #867274; border-radius: .35rem; font: inherit; }
+      button { margin-top: 1rem; padding: .7rem 1rem; border: 0; border-radius: .35rem; background: #591926; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+      button:focus-visible, input:focus-visible { outline: 3px solid #934652; outline-offset: 2px; }
+      #authError { min-height: 1.5em; color: #ba1a1a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Media Tracker</h1>
+      <p>Esta instancia requiere autenticación para continuar.</p>
+      <form id="authForm" action="/api/auth/session" method="post">
+        <label for="apiToken">Token de acceso</label>
+        <input id="apiToken" name="token" type="password" autocomplete="current-password" required />
+        <button id="authSubmit" type="submit">Iniciar sesión</button>
+        <p id="authError" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+    <script src="/static/js/auth.js"></script>
+  </body>
+</html>

@@ -2,6 +2,7 @@ import os
 import logging
 from urllib.parse import urlparse
 from dotenv import load_dotenv
+from utils.security import redact_secrets
 
 load_dotenv()
 
@@ -18,6 +19,12 @@ SECRET_KEY = os.getenv("SECRET_KEY", DEFAULT_SECRET_KEY)
 
 # Token opcional para proteger endpoints de mutación administrativa (ej: Deluge)
 API_SECRET_TOKEN = os.getenv("API_SECRET_TOKEN", "").strip()
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+    "on",
+)
 
 # Almacenamiento opcional para caché y rate-limiting (ej. redis://localhost:6379/0)
 REDIS_URL = os.getenv("REDIS_URL", "").strip()
@@ -77,12 +84,27 @@ OPENSUBTITLES_PASSWORD = os.getenv("OPENSUBTITLES_PASSWORD", "").strip()
 
 def validate_config():
     """Valida la consistencia de las variables de entorno al arrancar la app."""
+    if (
+        SECRET_KEY == DEFAULT_SECRET_KEY
+        and any(
+            os.getenv(name, "").strip().lower() == "production"
+            for name in ("FLASK_ENV", "APP_ENV")
+        )
+    ):
+        raise RuntimeError(
+            "SECRET_KEY debe configurarse con un valor propio antes de iniciar en producción."
+        )
+
     # 1) Validar formato de URLs configuradas
     for name, url in [("PROWLARR_URL", PROWLARR_URL), ("DELUGE_URL", DELUGE_URL), ("REDIS_URL", REDIS_URL)]:
         if url:
             parsed = urlparse(url)
             if not parsed.scheme or not parsed.netloc:
-                logging.warning("Configuración: '%s' no parece una URL válida ('%s').", name, url)
+                logging.warning(
+                    "Configuración: '%s' no parece una URL válida ('%s').",
+                    name,
+                    redact_secrets(url),
+                )
 
     # 2) Claves obligatorias y opcionales
     if not PROWLARR_API_KEY:
@@ -90,7 +112,7 @@ def validate_config():
     if not TMDB_API_KEY:
         logging.warning("Aviso: TMDB_API_KEY no encontrada. No se descargarán pósters ni sinopsis de TMDB.")
 
-    # 3) Advertencias de seguridad (no bloquean el arranque)
+    # 3) Advertencias de seguridad en desarrollo (producción ya valida arriba)
     if SECRET_KEY == DEFAULT_SECRET_KEY:
         logging.warning(
             "Seguridad: SECRET_KEY usa el valor de desarrollo. Definí SECRET_KEY en .env "

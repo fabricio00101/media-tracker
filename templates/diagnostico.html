@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="description" content="Diagnóstico de integraciones de Media Tracker." />
+    <!-- Token por sesión generado por el servidor (nunca el secreto del
+         servidor ni valores de variables de entorno). Lo usa el JS para
+         llamar al endpoint interno protegido. -->
+    <meta name="api-token" content="{{ api_token or '' }}" />
+    <title>Diagnóstico de integraciones | Media Tracker</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; color: #1c1c16; background: #fdf9f0; }
+      h1 { font-size: 1.5rem; }
+      table { border-collapse: collapse; width: 100%; max-width: 60rem; margin-top: 1rem; }
+      th, td { border: 1px solid #d9c1c2; padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+      th { background: #f2ede4; }
+      .estado { font-weight: 600; }
+      .disponible { color: #1e6b34; }
+      .no_disponible { color: #ba1a1a; }
+      .no_configurado { color: #8a6d00; }
+      #estado { margin: 0.75rem 0; }
+      button { padding: 0.5rem 1rem; cursor: pointer; }
+      a { color: #591926; }
+      .nota { color: #534344; font-size: 0.9rem; max-width: 60rem; }
+    </style>
+  </head>
+  <body>
+    <p><a href="/">← Volver a Media Tracker</a></p>
+    <h1>Diagnóstico de integraciones</h1>
+    <p class="nota">
+      Estado de Prowlarr, TMDB, OpenSubtitles, Deluge y Redis.
+      Las comprobaciones tienen timeout y no muestran secretos, credenciales,
+      URLs privadas, respuestas completas ni trazas. No se muestran valores
+      de variables de entorno.
+    </p>
+    <button id="recheckBtn" type="button">Volver a comprobar</button>
+    <p id="estado" role="status" aria-live="polite">Cargando…</p>
+    <table id="tabla" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Servicio</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Latencia</th>
+          <th scope="col">Mensaje</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo"></tbody>
+    </table>
+    <p id="generado" class="nota"></p>
+    <script src="/static/js/diagnostico.js"></script>
+  </body>
+</html>

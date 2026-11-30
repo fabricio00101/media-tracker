@@ -15,8 +15,11 @@ from extensions import cache, limiter
 from routes.search import search_bp
 from routes.subtitles import subtitles_bp
 from routes.deluge import deluge_bp
+from routes.diagnostics import diagnostics_bp
+from routes.auth import auth_bp
 from routes import deluge as deluge_routes
 import config
+from utils.security import redact_secrets
 from utils.validators import DEFAULT_MIN_SIZE_GB
 
 # Configurar logging básico
@@ -27,6 +30,9 @@ logging.basicConfig(
 app = Flask(__name__)
 app.config["SECRET_KEY"] = config.SECRET_KEY
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB max payload limit
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = config.SESSION_COOKIE_SECURE
 
 
 # CSP afinada a los orígenes que la app usa realmente (verificados en
@@ -97,8 +103,8 @@ def _redis_available(url):
     except Exception as e:
         logging.warning(
             "Redis no disponible en '%s' (%s). Se usará almacenamiento en memoria.",
-            url,
-            e,
+            redact_secrets(url),
+            redact_secrets(e),
         )
         return False
 
@@ -110,7 +116,9 @@ if USE_REDIS:
     app.config["CACHE_TYPE"] = "RedisCache"
     app.config["CACHE_REDIS_URL"] = config.REDIS_URL
     app.config["RATELIMIT_STORAGE_URI"] = config.REDIS_URL
-    logging.info("Caché y rate-limit usando Redis en %s", config.REDIS_URL)
+    logging.info(
+        "Caché y rate-limit usando Redis en %s", redact_secrets(config.REDIS_URL)
+    )
 else:
     app.config["CACHE_TYPE"] = "SimpleCache"
     logging.info(
@@ -193,6 +201,8 @@ def handle_errors(e):
 app.register_blueprint(search_bp)
 app.register_blueprint(subtitles_bp)
 app.register_blueprint(deluge_bp)
+app.register_blueprint(diagnostics_bp)
+app.register_blueprint(auth_bp)
 
 
 # --- Token de sesión para /api/deluge/add -----------------------------------
@@ -215,6 +225,8 @@ def _extraer_token_pedido():
 
 def _token_de_sesion_valido():
     """True si el token del request coincide con el de la sesión actual."""
+    if session.get("api_authenticated") is not True:
+        return False
     esperado = session.get("api_token")
     if not esperado:
         return False
@@ -252,7 +264,11 @@ _aceptar_token_de_sesion()
 
 @app.route("/")
 def index():
-    # Token por sesión: el secreto del servidor jamás se renderiza en el HTML.
+    if config.API_SECRET_TOKEN and session.get("api_authenticated") is not True:
+        session.pop("api_token", None)
+        return render_template("auth.html")
+
+    # Token por sesión: solo se expone tras login protegido o en modo local.
     if not session.get("api_token"):
         session["api_token"] = secrets.token_urlsafe(32)
     return render_template(

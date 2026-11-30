@@ -1,5 +1,8 @@
 """Tests de la aplicación: página principal, handlers de error y Redis."""
 
+import pytest
+
+import config
 from app import app, _redis_available, USE_REDIS, error_page_context
 
 
@@ -10,6 +13,102 @@ def test_index_devuelve_200(client):
     resp = client.get("/")
     assert resp.status_code == 200
     assert b'id="searchForm"' in resp.data
+
+
+def test_index_sin_secreto_sigue_emitiendo_token_de_sesion(client, monkeypatch):
+    monkeypatch.setattr(config, "API_SECRET_TOKEN", "")
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b'name="api-token"' in response.data
+    assert response.headers.get("Set-Cookie", "").lower().find("httponly") >= 0
+    assert "samesite=lax" in response.headers.get("Set-Cookie", "").lower()
+
+
+def test_index_protegido_muestra_login_sin_token(client, monkeypatch):
+    monkeypatch.setattr(config, "API_SECRET_TOKEN", "secreto-no-renderizar")
+    with client.session_transaction() as sess:
+        sess["api_token"] = "token-antiguo-no-valido"
+
+    response = client.get("/")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "authForm" in html
+    assert "api-token" not in html
+    assert "secreto-no-renderizar" not in html
+    with client.session_transaction() as sess:
+        assert "api_token" not in sess
+
+
+def test_login_incorrecto_no_autentica_ni_revela_secreto(client, monkeypatch):
+    monkeypatch.setattr(config, "API_SECRET_TOKEN", "secreto-servidor")
+    response = client.post("/api/auth/session", json={"token": "token-incorrecto"})
+    assert response.status_code == 401
+    assert "secreto-servidor" not in response.get_data(as_text=True)
+    with client.session_transaction() as sess:
+        assert sess.get("api_authenticated") is not True
+
+
+def test_login_correcto_emite_token_de_sesion(client, monkeypatch):
+    monkeypatch.setattr(config, "API_SECRET_TOKEN", "secreto-servidor")
+    response = client.post("/api/auth/session", json={"token": "secreto-servidor"})
+    assert response.status_code == 204
+    page = client.get("/")
+    html = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert 'name="api-token"' in html
+    assert "secreto-servidor" not in html
+    with client.session_transaction() as sess:
+        assert sess.get("api_authenticated") is True
+        assert sess.get("api_token")
+
+
+def test_logout_invalida_la_sesion_autenticada(client, monkeypatch):
+    monkeypatch.setattr(config, "API_SECRET_TOKEN", "secreto-servidor")
+    assert client.post(
+        "/api/auth/session", json={"token": "secreto-servidor"}
+    ).status_code == 204
+    with client.session_transaction() as sess:
+        token = sess["api_token"]
+
+    assert client.post("/api/auth/logout").status_code == 204
+    with client.session_transaction() as sess:
+        assert not sess
+    page = client.get("/")
+    assert b"authForm" in page.data
+    assert b'name="api-token"' not in page.data
+    assert client.get(
+        "/api/internal/status", headers={"X-Api-Token": token}
+    ).status_code == 403
+
+
+def test_login_rechaza_origen_distinto(client, monkeypatch):
+    monkeypatch.setattr(config, "API_SECRET_TOKEN", "secreto-servidor")
+    response = client.post(
+        "/api/auth/session",
+        json={"token": "secreto-servidor"},
+        headers={"Origin": "https://evil.example"},
+    )
+    assert response.status_code == 403
+    with client.session_transaction() as sess:
+        assert sess.get("api_authenticated") is not True
+
+
+def test_validate_config_rechaza_secret_key_default_en_produccion(monkeypatch):
+    monkeypatch.setattr(config, "SECRET_KEY", config.DEFAULT_SECRET_KEY)
+    monkeypatch.setenv("FLASK_ENV", "production")
+    monkeypatch.delenv("APP_ENV", raising=False)
+    with pytest.raises(RuntimeError, match="SECRET_KEY debe configurarse"):
+        config.validate_config()
+
+
+def test_validate_config_advierte_secret_key_default_en_desarrollo(
+    monkeypatch, caplog
+):
+    monkeypatch.setattr(config, "SECRET_KEY", config.DEFAULT_SECRET_KEY)
+    monkeypatch.delenv("FLASK_ENV", raising=False)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    config.validate_config()
+    assert "SECRET_KEY usa el valor de desarrollo" in caplog.text
 
 
 # ---------------------------------------------------------------------------

@@ -2,6 +2,12 @@ import pytest
 import sys
 import os
 
+# Tests exercise production validation explicitly and must not inherit the
+# developer's deployment mode from the process or .env file.
+os.environ["FLASK_ENV"] = "development"
+os.environ["APP_ENV"] = "development"
+os.environ["API_SECRET_TOKEN"] = ""
+
 # Asegurar que el directorio raíz está en el path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
