@@ -193,8 +193,18 @@
       .filter-btn.active:hover {
         background-color: #602630;
       }
+      /* Fase 2: controles de vista compacta/detallada (no son filtros de calidad) */
+      .view-mode-btn {
+        border: 1px solid #dcd5c9;
+        background-color: #faf8f3;
+        color: #534344;
+      }
+      .view-mode-btn:hover { color: #591926; background-color: #f7f3ea; }
+      .view-mode-btn.active { border-color: #591926; background-color: #591926; color: #ffffff; }
+      .view-mode-btn.active:hover { background-color: #602630; }
       /* Accesibilidad: foco visible en controles interactivos */
-      .filter-btn:focus-visible {
+      .filter-btn:focus-visible,
+      .view-mode-btn:focus-visible {
         outline: 2px solid #591926;
         outline-offset: 2px;
       }
@@ -531,6 +541,28 @@
               WEBRip
             </button>
           </div>
+
+          <!-- Fase 2: marcar / guardar filtros actuales sin almacenamiento en servidor.
+               Se guardan solo en la URL (history.replaceState) y se copia el enlace.
+               No se envía nada al servidor ni se guarda nada sensible. -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+            <button
+              type="button"
+              id="saveFiltersBtn"
+              data-save-filters
+              class="text-sm font-label-md text-on-surface-variant hover:text-primary transition-colors bg-transparent border border-border-beige rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5"
+              title="Guardar los filtros actuales en la URL y copiar el enlace"
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_add</span>
+              Guardar filtros actuales
+            </button>
+            <p
+              id="savedFiltersStatus"
+              class="text-xs text-on-surface-variant"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
         </form>
 
         <div
@@ -556,6 +588,34 @@
               OBRAS ENCONTRADAS (0)
             </h2>
             <div class="flex flex-wrap items-center gap-3">
+              <!-- Fase 2: vista compacta / detallada (sin cambiar filtros, orden ni paginación) -->
+              <div
+                class="flex items-center gap-1"
+                role="group"
+                aria-label="Modo de vista de los resultados"
+                data-purpose="view-mode"
+              >
+                <button
+                  type="button"
+                  class="view-mode-btn active px-3 py-2 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5"
+                  data-view-mode="detallada"
+                  aria-pressed="true"
+                  title="Vista detallada: tabla de comparación por grupo"
+                >
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_view</span>
+                  <span class="hidden sm:inline">Detallada</span>
+                </button>
+                <button
+                  type="button"
+                  class="view-mode-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5"
+                  data-view-mode="compacta"
+                  aria-pressed="false"
+                  title="Vista compacta: una línea por release"
+                >
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_agenda</span>
+                  <span class="hidden sm:inline">Compacta</span>
+                </button>
+              </div>
               <!-- Ordenamiento -->
               <div class="flex items-center gap-2">
                 <label
@@ -603,7 +663,80 @@
               </div>
             </div>
           </div>
-          <div id="resultsList" class="flex flex-col gap-8">
+          <!-- Fase 4: selección y envío de múltiples torrents a Deluge.
+               Solo se seleccionan torrents aceptables y accesibles. Confirmación
+               antes de enviar; la selección se conserva durante la confirmación
+               sin cambios destructivos; resultado individual por torrent.
+               Accesible: <button>, etiquetas, aria-live, sin handlers inline. -->
+          <div
+            id="multiSelectBar"
+            class="flex flex-wrap items-center gap-3 mb-4 p-3 rounded-lg border border-border-beige bg-surface-container-low"
+            role="group"
+            aria-label="Selección múltiple para Deluge"
+            data-purpose="multi-select-deluge"
+            hidden
+          >
+            <span class="text-sm text-on-surface-variant" aria-live="polite">
+              <span id="multiCount" class="font-semibold text-on-surface">0</span> torrent(s) seleccionado(s)
+            </span>
+            <button
+              type="button"
+              id="multiSendBtn"
+              data-multi-send
+              class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 transition-colors"
+              disabled
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_download</span>
+              Enviar seleccionados a Deluge
+            </button>
+            <button
+              type="button"
+              id="multiClearBtn"
+              data-multi-clear
+              class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+            >
+              Limpiar selección
+            </button>
+
+            <!-- Confirmación antes de enviar. La selección no se toca. -->
+            <div
+              id="multiConfirmPanel"
+              class="w-full mt-2 p-3 rounded-lg border border-primary/40 bg-primary-fixed/10"
+              role="group"
+              aria-label="Confirmar envío a Deluge"
+              hidden
+            >
+              <p id="multiConfirmResumen" class="text-sm text-on-surface mb-2"></p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  id="multiConfirmBtn"
+                  data-multi-confirm
+                  class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Confirmar envío
+                </button>
+                <button
+                  type="button"
+                  id="multiCancelBtn"
+                  data-multi-cancel
+                  class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+
+            <p
+              id="multiStatus"
+              class="w-full text-xs text-on-surface-variant"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <div id="multiResults" class="w-full" aria-live="polite"></div>
+          </div>
+
+          <div id="resultsList" class="flex flex-col gap-8" data-view-current="detallada">
             <!-- Injected via JS -->
           </div>
 
@@ -650,6 +783,86 @@
         </div>
 
         <div class="p-6 overflow-y-auto flex-grow">
+          <section
+            class="mb-6 rounded-lg border border-border-beige bg-surface-container-low p-4"
+            aria-labelledby="collectionBackupTitle"
+          >
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 id="collectionBackupTitle" class="font-label-md text-label-md text-on-surface">
+                  Copia de seguridad local
+                </h3>
+                <p class="mt-1 text-sm text-on-surface-variant">
+                  Exportá o restaurá favoritos e historial en este navegador. El archivo no se envía al servidor.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  id="exportCollectionBtn"
+                  class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Exportar JSON
+                </button>
+                <button
+                  type="button"
+                  id="importCollectionBtn"
+                  class="bg-primary text-on-primary hover:bg-deep-bordeaux px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Importar JSON
+                </button>
+                <input
+                  type="file"
+                  id="collectionImportFile"
+                  accept="application/json,.json"
+                  class="sr-only"
+                  aria-label="Seleccionar copia JSON de Media Tracker"
+                />
+              </div>
+            </div>
+            <div
+              id="collectionImportPreview"
+              class="hidden mt-4 rounded-lg border border-outline-variant bg-warm-white p-3"
+              aria-labelledby="collectionImportSummary"
+            >
+              <p id="collectionImportSummary" class="text-sm text-on-surface"></p>
+              <p class="mt-1 text-xs text-on-surface-variant">
+                Combinar conserva los datos actuales; el historial mantiene su límite de 8 búsquedas.
+                Reemplazar requiere una confirmación adicional.
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  id="mergeCollectionBtn"
+                  disabled
+                  class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Combinar
+                </button>
+                <button
+                  type="button"
+                  id="replaceCollectionBtn"
+                  disabled
+                  class="bg-error text-on-error hover:bg-on-error-container disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Reemplazar datos actuales
+                </button>
+                <button
+                  type="button"
+                  id="cancelCollectionImportBtn"
+                  class="bg-transparent border border-border-beige text-on-surface-variant hover:bg-surface-container-low px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+            <p
+              id="collectionBackupStatus"
+              class="mt-3 text-xs text-on-surface-variant"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </section>
           <div id="favoritesList" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Inyectado via JS -->
           </div>
@@ -716,14 +929,68 @@
               class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 flex-grow focus:outline-none focus:ring-1 focus:ring-primary"
             ></select>
           </div>
-
+          <div
+            id="subtitleFilters"
+            class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-border-beige bg-surface-container-low p-3"
+            role="group"
+            aria-label="Filtros de subtítulos"
+          >
+            <label class="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
+              Idioma
+              <select
+                id="subtitleLanguageFilter"
+                class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="es" selected>Español</option>
+                <option value="all">Todos los idiomas</option>
+                <option value="en">Inglés</option>
+                <option value="pt">Portugués</option>
+                <option value="fr">Francés</option>
+                <option value="it">Italiano</option>
+                <option value="de">Alemán</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
+              Formato
+              <select
+                id="subtitleFormatFilter"
+                class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="all">Todos los formatos</option>
+                <option value="srt">SRT</option>
+                <option value="ass">ASS</option>
+                <option value="ssa">SSA</option>
+                <option value="vtt">VTT</option>
+                <option value="sub">SUB</option>
+                <option value="other">Otros / sin extensión</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
+              Traducción
+              <select
+                id="subtitleTranslationFilter"
+                class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="all">Cualquier tipo</option>
+                <option value="without-automatic">Excluir traducción automática</option>
+                <option value="automatic">Solo traducción automática</option>
+                <option value="foreign-parts">Solo partes extranjeras</option>
+              </select>
+            </label>
+          </div>
+          <p
+            id="subtitleResultsSummary"
+            class="mb-3 text-xs text-on-surface-variant"
+            role="status"
+            aria-live="polite"
+          ></p>
           <div id="subtitlesList" class="flex flex-col gap-3">
             <!-- Resultados via JS -->
           </div>
           <div id="emptySubtitlesMessage" class="hidden text-center py-12">
             <span class="material-symbols-outlined text-6xl text-on-surface-variant mb-4 block">offline_bubble</span>
             <p class="text-on-surface-variant text-lg">
-              No se encontraron subtítulos en Español/Latino para esta obra.
+              No se encontraron subtítulos con estos filtros para esta obra.
             </p>
           </div>
           <div id="errorSubtitlesMessage" class="hidden text-center py-12 flex flex-col items-center">
@@ -760,6 +1027,9 @@
       </div>
     </footer>
 
+    <script src="/static/js/release_compare.js"></script>
+    <script src="/static/js/subtitle_filters.js"></script>
+    <script src="/static/js/collection_backup.js"></script>
     <script src="/static/js/app.js"></script>
   </body>
 </html>

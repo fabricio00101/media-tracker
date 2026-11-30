@@ -222,6 +222,37 @@ def search():
     final_results = sort_results(final_results, sort)
 
     # 3) Paginar los grupos procesados
+    # ------------------------------------------------------------------
+    # Fase 3: PAGINACIÓN LOCAL (no upstream). Prowlarr `GET /api/v1/search`
+    # acepta `limit`/`offset` sintácticamente, pero NO ofrece paginación
+    # global compatible con este flujo (límites por indexer, `offset>0`
+    # vacío en indexers sin soporte, sin `totalCount`, orden no estable;
+    # ver investigación en plan.md/spec.md). Por eso:
+    #   - se consulta Prowlarr UNA vez por búsqueda con los mismos params;
+    #     nunca se envían `page`/`offset` upstream;
+    #   - `PROWLARR_SEARCH_LIMIT` (config; def. 500, 0 = sin límite) es el
+    #     tope de resultados SOLICITADOS a Prowlarr; la paginación `page`/
+    #     `per_page` NO reduce esa cantidad (ya fijada antes de paginar);
+    #   - los filtros combinados, la agrupación, la deduplicación y el
+    #     orden se aplican ANTES de paginar, son idénticos en todas las
+    #     páginas y la clave de caché no incluye `page`/`per_page`/`sort`.
+    # Semántica de los parámetros devueltos (constantes entre páginas de la
+    # misma búsqueda, coherentes, sin duplicados):
+    #   page          -> página 1-based de GRUPOS; se normaliza a >= 1.
+    #   per_page      -> grupos por página; def. 16, máx. 50, >= 1.
+    #   total_groups  -> nº TOTAL de grupos tras filtrar+agrupar+ordenar,
+    #                    SIN paginar (incluye TODAS las páginas; no solo
+    #                    la actual; no es un total upstream de Prowlarr).
+    #   total_torrents-> nº TOTAL de torrents tras filtrar+deduplicar en
+    #                    TODOS los grupos (no solo la página; no upstream).
+    #   has_more      -> True si hay grupos después de esta página:
+    #                    `end < total_groups` con `end = page*per_page`.
+    #                    False en la última página, página vacía/fuera de
+    #                    rango y `total_groups == 0`. NO indica más datos
+    #                    upstream en Prowlarr (no hay paginación upstream).
+    # `results` son rebanadas disjuntas `[start:end]`; sin duplicados entre
+    # páginas; página fuera de rango -> `results=[]`, `has_more=false`.
+    # ------------------------------------------------------------------
     total_groups = len(final_results)
     total_torrents = sum(len(group["torrents"]) for group in final_results)
     start = (page - 1) * per_page

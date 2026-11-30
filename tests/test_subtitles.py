@@ -94,6 +94,20 @@ def test_build_subtitles_params_serie():
     }
 
 
+def test_build_subtitles_params_acepta_idioma_y_todos():
+    from routes.subtitles import _build_subtitles_params
+
+    assert _build_subtitles_params("123", "movie", "", "", "pt") == {
+        "languages": "pt",
+        "type": "movie",
+        "tmdb_id": 123,
+    }
+    assert _build_subtitles_params("123", "movie", "", "", "all") == {
+        "type": "movie",
+        "tmdb_id": 123,
+    }
+
+
 @patch("routes.subtitles.requests.get")
 @patch("routes.subtitles.config.OPENSUBTITLES_API_KEY", "mock_key")
 def test_search_subtitles_pelicula_envia_tmdb_id(mock_get, client):
@@ -109,6 +123,49 @@ def test_search_subtitles_pelicula_envia_tmdb_id(mock_get, client):
     assert params["tmdb_id"] == 550
     assert params["type"] == "movie"
     assert "parent_tmdb_id" not in params
+
+
+@patch("routes.subtitles.requests.get")
+@patch("routes.subtitles.config.OPENSUBTITLES_API_KEY", "mock_key")
+def test_search_subtitles_envia_idioma_seleccionado(mock_get, client):
+    mock_res = MagicMock()
+    mock_res.json.return_value = {"data": []}
+    mock_res.raise_for_status.return_value = None
+    mock_get.return_value = mock_res
+
+    response = client.get(
+        "/api/subtitles/search?tmdb_id=550&media_type=movie&language=pt"
+    )
+
+    assert response.status_code == 200
+    assert mock_get.call_args.kwargs["params"]["languages"] == "pt"
+
+
+@patch("routes.subtitles.requests.get")
+@patch("routes.subtitles.config.OPENSUBTITLES_API_KEY", "mock_key")
+def test_search_subtitles_todos_los_idiomas_no_envia_filtro(mock_get, client):
+    mock_res = MagicMock()
+    mock_res.json.return_value = {"data": []}
+    mock_res.raise_for_status.return_value = None
+    mock_get.return_value = mock_res
+
+    response = client.get(
+        "/api/subtitles/search?tmdb_id=550&media_type=movie&language=all"
+    )
+
+    assert response.status_code == 200
+    assert "languages" not in mock_get.call_args.kwargs["params"]
+
+
+@patch("routes.subtitles.requests.get")
+def test_search_subtitles_rechaza_idioma_no_admitido(mock_get, client):
+    response = client.get(
+        "/api/subtitles/search?tmdb_id=550&media_type=movie&language=../../"
+    )
+
+    assert response.status_code == 400
+    assert "idioma" in response.get_json()["error"].lower()
+    mock_get.assert_not_called()
 
 
 @patch("routes.subtitles.requests.get")

@@ -8,9 +8,9 @@ from utils.security import redact_secrets
 
 subtitles_bp = Blueprint("subtitles", __name__)
 
-# OpenSubtitles usa ISO 639-1. Solo "es" es un código válido: "es-mx" hacía
-# que la API respondiera vacío o con error según el caso.
+# OpenSubtitles usa códigos ISO 639-1; "es-mx" no es válido como filtro de API.
 OPENSUBTITLES_LANGUAGES = "es"
+SUPPORTED_SUBTITLE_LANGUAGES = frozenset({"all", "de", "en", "es", "fr", "it", "pt"})
 
 
 def _is_successful_response(rv):
@@ -29,14 +29,17 @@ def _is_successful_response(rv):
     return getattr(rv, "status_code", None) == 200
 
 
-def _build_subtitles_params(tmdb_id, media_type, season, episode):
+def _build_subtitles_params(tmdb_id, media_type, season, episode, language="es"):
     """Construye los parámetros de búsqueda de OpenSubtitles.
 
     Películas: se buscan por `tmdb_id`.
     Series: requieren `parent_tmdb_id` + `season_number` + `episode_number`;
     buscar una serie por `tmdb_id` devuelve resultados sin relación.
     """
-    params = {"languages": OPENSUBTITLES_LANGUAGES}
+    language = (language or OPENSUBTITLES_LANGUAGES).strip().lower()
+    params = {}
+    if language != "all":
+        params["languages"] = language
 
     if media_type == "tv":
         params.update(
@@ -65,6 +68,7 @@ def search_subtitles():
     media_type = (request.args.get("media_type") or "movie").strip().lower()
     season = (request.args.get("season") or "").strip()
     episode = (request.args.get("episode") or "").strip()
+    language = (request.args.get("language") or OPENSUBTITLES_LANGUAGES).strip().lower()
 
     # Un id no numérico (típicamente "undefined" cuando falta TMDB_API_KEY)
     # terminaba generando enlaces de búsqueda basura en OpenSubtitles.
@@ -81,6 +85,9 @@ def search_subtitles():
 
     if media_type not in ("movie", "tv"):
         media_type = "movie"
+
+    if language not in SUPPORTED_SUBTITLE_LANGUAGES:
+        return jsonify({"error": "Idioma de subtítulos no admitido."}), 400
 
     if media_type == "tv" and not (season.isdigit() and episode.isdigit()):
         return (
@@ -102,7 +109,7 @@ def search_subtitles():
         )
 
     url = "https://api.opensubtitles.com/api/v1/subtitles"
-    params = _build_subtitles_params(tmdb_id, media_type, season, episode)
+    params = _build_subtitles_params(tmdb_id, media_type, season, episode, language)
 
     headers = {
         "Api-Key": config.OPENSUBTITLES_API_KEY,

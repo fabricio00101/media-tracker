@@ -75,7 +75,15 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           try {
               const raw = localStorage.getItem('mt_search_history');
               const parsed = raw ? JSON.parse(raw) : [];
-              return Array.isArray(parsed) ? parsed : [];
+              if (!Array.isArray(parsed)) return [];
+              const valid = parsed.filter((item) =>
+                  typeof item === "string" && item.trim() && item.trim().length <= 500
+              ).map((item) => item.trim());
+              const unique = [...new Map(valid.map((item) => [item.toLocaleLowerCase(), item])).values()];
+              if (unique.length !== parsed.length) {
+                  console.warn("Se descartaron entradas inválidas o repetidas del historial.");
+              }
+              return unique.slice(0, MAX_SEARCH_HISTORY);
           } catch (err) {
               console.warn('Historial no legible, se reinicia:', err);
               return [];
@@ -178,6 +186,33 @@ const filterBtns = document.querySelectorAll(".filter-btn");
       let globalSearchParams = null;
       let globalLoadingMore = false;
 
+      // --- Fase 2: vista compacta / detallada -------------------------------
+      // No cambia filtros, orden ni paginación: solo el renderizado por grupo.
+      const VIEW_MODE_KEY = "mt_view_mode";
+      const VIEW_MODES_VALIDAS = ["compacta", "detallada"];
+      let viewMode = (() => {
+        try {
+          const guardado = localStorage.getItem(VIEW_MODE_KEY);
+          if (VIEW_MODES_VALIDAS.includes(guardado)) return guardado;
+        } catch (err) { /* localStorage no disponible: usar valor por defecto */ }
+        return "detallada";
+      })();
+
+      // --- Fase 4: selección múltiple hacia Deluge --------------------------
+      // Selección de varios releases (solo torrents ACEPTABLES y ACCESIBLES:
+      // visibles + magnet/URL válida). Se conserva durante re-render y durante
+      // la confirmación, sin cambios destructivos. Clave = dedupeKey del
+      // módulo release_compare (infohash > magnet > url); duplicados no se
+      // seleccionan dos veces ni se cuentan. El backend revalida todo.
+      const seleccionados = new Map(); // clave -> { magnet, titulo, grupo_key, obra, temporada, es_temporada_completa }
+      let selectionSearchPending = false;
+
+      // --- Fase 2: marcar / guardar filtros actuales ------------------------
+      // Decisión: los filtros se guardan SOLO en la URL (history.replaceState
+      // + copia al portapapeles). No hay almacenamiento adicional en servidor
+      // ni localStorage para esto: un enlace marcado restaura la búsqueda.
+      // (La vista compacta/detallada sí persiste aparte en localStorage.)
+
       // Funciones de Favoritos
       const saveFavorites = () => {
           try {
@@ -218,6 +253,13 @@ const filterBtns = document.querySelectorAll(".filter-btn");
               btn.classList.remove('text-primary');
               btn.classList.add('text-on-surface-variant');
           }
+      };
+
+      const syncFavoriteButtons = () => {
+          document.querySelectorAll(".fav-btn[data-key]").forEach((btn) => {
+              const isFavorite = favorites.some((favorite) => favorite.key === btn.dataset.key);
+              updateFavBtnVisual(btn, isFavorite);
+          });
       };
 
       // Render defensivo: si un favorito quedó mal formado (o falta el nodo
@@ -351,6 +393,133 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           if(e.target === favModal) document.getElementById('closeFavoritesBtn').click();
       });
 
+      const backupStatus = document.getElementById("collectionBackupStatus");
+      const backupPreview = document.getElementById("collectionImportPreview");
+      const backupFileInput = document.getElementById("collectionImportFile");
+      const MAX_BACKUP_FILE_BYTES = 32 * 1024 * 1024;
+      let pendingCollectionBackup = null;
+
+      const setBackupStatus = (message, isError = false) => {
+          backupStatus.textContent = message;
+          backupStatus.classList.toggle("text-error", isError);
+          backupStatus.classList.toggle("text-on-surface-variant", !isError);
+      };
+
+      const setImportPreviewEnabled = (enabled) => {
+          document.getElementById("mergeCollectionBtn").disabled = !enabled;
+          document.getElementById("replaceCollectionBtn").disabled = !enabled;
+      };
+
+      const closeImportPreview = () => {
+          pendingCollectionBackup = null;
+          backupPreview.classList.add("hidden");
+          setImportPreviewEnabled(false);
+      };
+
+      const persistImportedCollection = (next) => {
+          window.MTCollectionBackup.persistCollections(
+              localStorage,
+              next.favorites,
+              next.search_history
+          );
+      };
+
+      document.getElementById("exportCollectionBtn").addEventListener("click", () => {
+          try {
+              const backup = window.MTCollectionBackup.createBackup(favorites, searchHistory);
+              const date = new Date().toISOString().slice(0, 10);
+              downloadBlob(
+                  JSON.stringify(backup, null, 2),
+                  `media-tracker_coleccion_${date}.json`,
+                  "application/json;charset=utf-8"
+              );
+              setBackupStatus("Copia JSON descargada. Incluye favoritos e historial locales.");
+          } catch (error) {
+              setBackupStatus(error.message || "No se pudo crear la copia JSON.", true);
+          }
+      });
+
+      document.getElementById("importCollectionBtn").addEventListener("click", () => {
+          backupFileInput.click();
+      });
+
+      backupFileInput.addEventListener("change", async () => {
+          const file = backupFileInput.files && backupFileInput.files[0];
+          closeImportPreview();
+          if (!file) return;
+          if (file.size > MAX_BACKUP_FILE_BYTES) {
+              setBackupStatus("El archivo supera el límite de 32 MB.", true);
+              backupFileInput.value = "";
+              return;
+          }
+
+          try {
+              const parsed = JSON.parse(await file.text());
+              pendingCollectionBackup = window.MTCollectionBackup.validateBackup(parsed);
+              document.getElementById("collectionImportSummary").textContent =
+                  `Copia válida (versión ${pendingCollectionBackup.version}): ` +
+                  `${pendingCollectionBackup.favorites.length} favoritos y ` +
+                  `${pendingCollectionBackup.search_history.length} búsquedas.`;
+              backupPreview.classList.remove("hidden");
+              setImportPreviewEnabled(true);
+              setBackupStatus("Revisa el resumen y elige combinar o reemplazar.");
+          } catch (error) {
+              setBackupStatus(error.message || "No se pudo leer la copia JSON.", true);
+          } finally {
+              backupFileInput.value = "";
+          }
+      });
+
+      const applyCollectionImport = (mode) => {
+          if (!pendingCollectionBackup) {
+              setBackupStatus("Selecciona y valida una copia antes de importarla.", true);
+              return;
+          }
+          if (mode === "replace" &&
+              !window.confirm("Esto reemplazará los favoritos y el historial actuales. ¿Continuar?")) {
+              setBackupStatus("Reemplazo cancelado; tus datos actuales no cambiaron.");
+              return;
+          }
+
+          try {
+              const next = mode === "merge"
+                  ? window.MTCollectionBackup.mergeCollections(
+                      favorites,
+                      searchHistory,
+                      pendingCollectionBackup
+                  )
+                  : {
+                      favorites: pendingCollectionBackup.favorites,
+                      search_history: pendingCollectionBackup.search_history,
+                  };
+              persistImportedCollection(next);
+              favorites = next.favorites;
+              searchHistory = next.search_history;
+              renderFavorites();
+              renderSearchHistory();
+              syncFavoriteButtons();
+              closeImportPreview();
+              setBackupStatus(
+                  mode === "merge"
+                      ? "Copia combinada; se conservaron los datos actuales y el historial respeta el límite de 8."
+                      : "Copia importada; favoritos e historial fueron reemplazados."
+              );
+          } catch (error) {
+              setBackupStatus(error.message || "No se pudo importar la copia.", true);
+          }
+      };
+
+      document.getElementById("mergeCollectionBtn").addEventListener("click", () => {
+          applyCollectionImport("merge");
+      });
+      document.getElementById("replaceCollectionBtn").addEventListener("click", () => {
+          applyCollectionImport("replace");
+      });
+      document.getElementById("cancelCollectionImportBtn").addEventListener("click", () => {
+          closeImportPreview();
+          setBackupStatus("Importación cancelada; tus datos actuales no cambiaron.");
+      });
+
       // Control del Modal de Subtítulos
       const subModal = document.getElementById('subtitlesModal');
       const subModalInner = document.getElementById('subtitlesModalInner');
@@ -364,9 +533,15 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           const picker = document.getElementById('subtitlesEpisodePicker');
           const select = document.getElementById('subtitlesEpisodeSelect');
           const titulo = document.getElementById('subtitlesModalTitle');
+          const languageFilter = document.getElementById('subtitleLanguageFilter');
+          const formatFilter = document.getElementById('subtitleFormatFilter');
+          const translationFilter = document.getElementById('subtitleTranslationFilter');
+          const resultsSummary = document.getElementById('subtitleResultsSummary');
+          const subtitleTools = window.MTSubtitleFilters;
 
           let seleccion = esSerie && lista.length ? lista[0] : null;
           let activeController = null;
+          let rawSubtitleResults = [];
 
           const etiquetaEpisodio = (ep) => `Temporada ${ep.season} · Episodio ${ep.episode}`;
 
@@ -381,6 +556,10 @@ const filterBtns = document.querySelectorAll(".filter-btn");
               .join("");
           select.value = "0";
           picker.classList.toggle('hidden', !(esSerie && lista.length > 1));
+          languageFilter.value = "es";
+          formatFilter.value = "all";
+          translationFilter.value = "all";
+          resultsSummary.textContent = "";
 
           actualizarTitulo();
           document.getElementById('subtitlesList').innerHTML = '';
@@ -395,15 +574,89 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           }, 10);
           trapModalFocus(subModal, () => document.getElementById('closeSubtitlesBtn').click());
 
+          const renderFilteredResults = () => {
+              const results = subtitleTools.filterSubtitles(rawSubtitleResults, {
+                  format: formatFilter.value,
+                  translation: translationFilter.value,
+              });
+              const emptyMessage = document.getElementById('emptySubtitlesMessage');
+              const emptyText = emptyMessage.querySelector("p");
+              const listElement = document.getElementById('subtitlesList');
+              listElement.innerHTML = "";
+
+              if (!rawSubtitleResults.length) {
+                  resultsSummary.textContent = "";
+                  emptyText.textContent = "No se encontraron subtítulos para el idioma seleccionado.";
+                  emptyMessage.classList.remove('hidden');
+                  return;
+              }
+              if (!results.length) {
+                  resultsSummary.textContent = `0 de ${rawSubtitleResults.length} subtítulos coinciden.`;
+                  emptyText.textContent = "No hay resultados con estos filtros. Probá otro formato o tipo de traducción.";
+                  emptyMessage.classList.remove('hidden');
+                  return;
+              }
+
+              emptyMessage.classList.add('hidden');
+              resultsSummary.textContent =
+                  `Mostrando ${results.length} de ${rawSubtitleResults.length} subtítulos.`;
+              listElement.innerHTML = results.map((sub) => {
+                  const attrs = sub.attributes;
+                  const language = subtitleTools.getLanguageLabel(attrs.language);
+                  const file = Array.isArray(attrs.files)
+                      ? attrs.files.find((item) =>
+                          item && item.file_id !== undefined && typeof item.file_name === "string"
+                      ) || attrs.files.find((item) => item && item.file_id !== undefined)
+                      : null;
+                  const fileName =
+                      (file && typeof file.file_name === "string" && file.file_name) ||
+                      subtitleTools.getFileName(sub) ||
+                      "Subtítulo";
+                  const format = subtitleTools.getFormat(fileName);
+                  const fileId = file ? String(file.file_id) : "";
+                  const canDownload = /^[1-9]\d*$/.test(fileId);
+                  const rating = attrs.ratings ?? 0;
+                  const labels = subtitleTools.getTranslationLabels(attrs);
+                  const detailLabels = [
+                      format ? `Formato ${format.toUpperCase()}` : "Formato no indicado",
+                      ...labels,
+                  ];
+                  const detailsHtml = detailLabels.map((label) =>
+                      `<span class="rounded bg-surface-container px-2 py-0.5 text-[10px] text-on-surface-variant">${escapeHtml(label)}</span>`
+                  ).join("");
+                  const downloadControl = canDownload
+                      ? `<button type="button" data-sub-file="${escapeHtml(fileId)}" class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 flex-shrink-0 shadow-sm">
+                                  <span class="material-symbols-outlined text-[16px]">download</span> Descargar
+                              </button>`
+                      : `<span class="text-xs text-on-surface-variant">Descarga no disponible</span>`;
+
+                  return `
+                      <div class="bg-tech-surface border border-tech-border rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 hover:bg-tech-dark/50 transition-colors">
+                          <div class="flex-grow overflow-hidden">
+                              <div class="flex flex-wrap items-center gap-2 mb-2">
+                                  <span class="px-2 py-0.5 bg-tech-border text-tech-text rounded text-[10px] font-medium border border-tech-border/50">${escapeHtml(language)}</span>
+                                  <span class="text-[10px] text-tertiary-fixed-dim"><span class="material-symbols-outlined text-[10px]">star</span> ${escapeHtml(rating)}</span>
+                              </div>
+                              <p class="font-body-sm text-body-sm text-tech-text break-all" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</p>
+                              <div class="mt-2 flex flex-wrap gap-1">${detailsHtml}</div>
+                          </div>
+                          ${downloadControl}
+                      </div>
+                  `;
+              }).join("");
+          };
+
           const buscar = async () => {
               if (activeController) activeController.abort();
               const controller = new AbortController();
               activeController = controller;
+              rawSubtitleResults = [];
 
               document.getElementById('subtitlesList').innerHTML = '';
               document.getElementById('emptySubtitlesMessage').classList.add('hidden');
               document.getElementById('errorSubtitlesMessage').classList.add('hidden');
               document.getElementById('subtitlesLoading').classList.remove('hidden');
+              resultsSummary.textContent = "Buscando subtítulos...";
               actualizarTitulo();
 
               let timedOut = false;
@@ -415,6 +668,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
               const params = new URLSearchParams({
                   tmdb_id: String(tmdbId),
                   media_type: esSerie ? "tv" : "movie",
+                  language: languageFilter.value,
               });
               if (seleccion) {
                   params.set("season", String(seleccion.season));
@@ -428,48 +682,21 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                   if (!res.ok) throw new Error(data.error || "Error buscando subtítulos");
 
                   document.getElementById('subtitlesLoading').classList.add('hidden');
-
-                  if (!data.data || data.data.length === 0) {
-                      document.getElementById('emptySubtitlesMessage').classList.remove('hidden');
-                      return;
-                  }
-
-                  let html = '';
-                  data.data.forEach(sub => {
-                      const attrs = sub.attributes;
-                      const lang = attrs.language === 'es' ? '🇪🇸 Español' : (attrs.language === 'es-mx' || attrs.language === 'es-la' ? '🇲🇽 Latino' : `🗨️ ${attrs.language}`);
-                      const fileName = attrs.files[0]?.file_name || 'Subtítulo';
-                      const fileId = attrs.files[0]?.file_id;
-                      const rating = attrs.ratings || 0;
-
-                      html += `
-                          <div class="bg-tech-surface border border-tech-border rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 hover:bg-tech-dark/50 transition-colors">
-                              <div class="flex-grow overflow-hidden">
-                                  <div class="flex items-center gap-2 mb-1">
-                                      <span class="px-2 py-0.5 bg-tech-border text-tech-text rounded text-[10px] font-medium border border-tech-border/50">${escapeHtml(lang)}</span>
-                                      <span class="text-[10px] text-tertiary-fixed-dim"><span class="material-symbols-outlined text-[10px]">star</span> ${escapeHtml(rating)}</span>
-                                  </div>
-                                  <p class="font-body-sm text-body-sm text-tech-text break-all" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</p>
-                              </div>
-                              <button type="button" data-sub-file="${escapeHtml(fileId)}" class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 flex-shrink-0 shadow-sm">
-                                  <span class="material-symbols-outlined text-[16px]">download</span> Descargar
-                              </button>
-                          </div>
-                      `;
-                  });
-                  document.getElementById('subtitlesList').innerHTML = html;
+                  rawSubtitleResults = Array.isArray(data.data) ? data.data : [];
+                  renderFilteredResults();
 
               } catch (err) {
                   clearTimeout(timeoutId);
                   // Una búsqueda reemplazada por otra más reciente no es un error.
                   if (!timedOut && controller !== activeController) return;
                   document.getElementById('subtitlesLoading').classList.add('hidden');
+                  resultsSummary.textContent = "";
                   const errorMsg = timedOut ? "La búsqueda de subtítulos tardó demasiado (Timeout de 15s)." : err.message;
                   document.getElementById('errorSubtitlesText').textContent = errorMsg;
                   // Búsqueda manual por nombre: usar el TMDB ID acá mandaba a
                   // páginas sin relación (OpenSubtitles espera un IMDb ID).
                   const nombre = encodeURIComponent(title).replace(/%20/g, "+");
-                  document.getElementById('fallbackSubtitlesLink').href = `https://www.opensubtitles.org/es/search/sublanguageid-spa/moviename-${nombre}`;
+                  document.getElementById('fallbackSubtitlesLink').href = `https://www.opensubtitles.org/en/search/moviename-${nombre}`;
                   document.getElementById('errorSubtitlesMessage').classList.remove('hidden');
               }
           };
@@ -478,6 +705,9 @@ const filterBtns = document.querySelectorAll(".filter-btn");
               seleccion = lista[Number(select.value)] || null;
               buscar();
           };
+          languageFilter.onchange = buscar;
+          formatFilter.onchange = renderFilteredResults;
+          translationFilter.onchange = renderFilteredResults;
 
           buscar();
       };
@@ -612,119 +842,9 @@ const filterBtns = document.querySelectorAll(".filter-btn");
         );
 
       // --- Procesamiento de grupos (reutilizado por la paginación server-side) ---
-      const getQualityBadge = (title) => {
-        const text = title.toLowerCase();
-        if (text.includes("remux"))
-          return {
-            class: "bg-primary-fixed/20 text-on-primary-fixed border-primary-fixed-dim",
-            text: "REMUX",
-          };
-        if (text.includes("2160p") || text.includes("4k"))
-          return {
-            class: "bg-secondary-fixed/20 text-on-secondary-fixed border-secondary-fixed-dim",
-            text: "4K UHD",
-          };
-        if (text.includes("1080p"))
-          return {
-            class: "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim",
-            text: "1080p",
-          };
-        if (text.includes("webrip") || text.includes("web-dl"))
-          return {
-            class: "bg-tech-border/40 text-tech-text border-tech-secondary/60",
-            text: "WEB-DL",
-          };
-        return {
-          class: "bg-tech-border/40 text-tech-text border-tech-secondary/60",
-          text: "BDRip / Estándar",
-        };
-      };
-
-      const getSpanishBadge = (supportType) => {
-        if (!supportType) return "";
-        let colorClass = "bg-tech-border/40 text-tech-text border-tech-secondary/60";
-        let icon = '<span class="material-symbols-outlined text-[10px] mr-1">comment</span>';
-        if (supportType === "Latino" || supportType === "Castellano") {
-          colorClass = "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim";
-          icon = '<span class="material-symbols-outlined text-[10px] mr-1">language</span>';
-        }
-        return `<span class="px-2 py-1 flex-shrink-0 ${colorClass} text-[10px] font-bold rounded border lowercase inline-flex items-center" title="Soporte detectado en el título">${icon}${escapeHtml(supportType)}</span>`;
-      };
-
-      // Colores del veredicto de calidad estimada (bpp) — tokens del design system
-      const TECH_TIER_CLASSES = {
-        remux: "bg-primary-fixed/20 text-on-primary-fixed border-primary-fixed-dim",
-        excelente: "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim",
-        muy_bueno: "bg-tertiary-fixed-dim/20 text-on-tertiary-fixed-variant border-tertiary-fixed-dim",
-        correcto: "bg-secondary-fixed/20 text-on-secondary-fixed border-secondary-fixed-dim",
-        flojo: "bg-error-container/20 text-on-error-container border-error-container",
-        sin_datos: "bg-tech-border/40 text-tech-text border-tech-secondary/60",
-      };
-
-      const techChip = (text, extraClass, title) =>
-        `<span class="px-2 py-1 flex-shrink-0 ${extraClass} text-[10px] font-medium rounded border"${
-          title ? ` title="${escapeHtml(title)}"` : ""
-        }>${escapeHtml(text)}</span>`;
-
-      // Badges técnicos estimados a partir del nombre del release + duración TMDB
-      const getTechBadges = (t) => {
-        const tech = t.tech;
-        if (!tech) return "";
-        const chips = [];
-
-        if (tech.source) {
-          chips.push(
-            techChip(tech.source, "bg-tech-border/40 text-tech-text border-tech-secondary/60", "Fuente inferida del nombre"),
-          );
-        }
-        if (tech.bit_depth) {
-          chips.push(
-            techChip(`${tech.bit_depth}-bit`, "bg-tech-surface text-tech-text border-tech-border", "Profundidad de color indicada en el nombre"),
-          );
-        }
-        if (tech.hdr) {
-          chips.push(
-            techChip(tech.hdr, "bg-secondary-fixed/20 text-on-secondary-fixed border-secondary-fixed-dim", "Rango dinámico HDR detectado en el nombre"),
-          );
-        }
-        if (!t.audio_support && tech.audio) {
-          chips.push(
-            techChip(tech.audio, "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim", "Formato de audio inferido del nombre"),
-          );
-        }
-        if (typeof tech.mbps === "number") {
-          chips.push(
-            techChip(`${tech.mbps.toFixed(1)} Mbps`, "bg-tech-border/40 text-tech-text border-tech-secondary/60", "Bitrate estimado: tamaño ÷ duración (TMDB)"),
-          );
-        }
-        if (typeof tech.bpp === "number") {
-          chips.push(
-            techChip(
-              `${tech.bpp.toFixed(3)} bpp`,
-              "bg-tech-border/40 text-tech-text border-tech-secondary/60",
-              `Bits por píxel estimados con ${tech.fps} fps asumidos. Más alto = mejor calidad por tamaño.`,
-            ),
-          );
-        }
-        if (tech.tier_label && tech.tier !== "sin_datos") {
-          const tierClass = TECH_TIER_CLASSES[tech.tier] || TECH_TIER_CLASSES.sin_datos;
-          const tierTitle =
-            tech.tier === "remux"
-              ? "Copia directa del disco (REMUX): máxima calidad, sin recompresión"
-              : tech.bpp === null
-                ? "Sin duración de TMDB: no se pudo estimar el bpp"
-                : `Calidad estimada (${Math.round(tech.score)}/100). Estimación, no medición del archivo.`;
-          chips.push(techChip(tech.tier_label, tierClass, tierTitle));
-        }
-        if (tech.bpp_note) {
-          // El usuario pidió filtrar por bpp pero faltan datos: se avisa que
-          // el filtro no se aplicó en vez de descartar el resultado.
-          chips.push(
-            techChip("bpp n/d", "bg-tech-border/40 text-tech-text border-tech-secondary/60", tech.bpp_note),
-          );
-        }
-        return chips.join("");
-      };
+      // El renderizado de releases (Fase 2, vista compacta/detallada y
+      // comparación por grupo con escapado seguro) vive en
+      // static/js/release_compare.js (window.MTReleaseCompare).
 
       // Episodios individuales presentes en un grupo (para buscar subtítulos).
       // Los packs de temporada completa no traen episodio y se omiten.
@@ -787,8 +907,10 @@ const filterBtns = document.querySelectorAll(".filter-btn");
         (rawResults || []).forEach((group) => {
           const info = group.group_info;
 
-          let torrentsHTML = "";
-          let visibleCount = 0;
+          // Fase 2: no se prerenderiza HTML aquí. Se conserva el torrent crudo
+          // (nada se pierde al cambiar de vista o de orden) y el renderizado
+          // seguro (escapado) ocurre en static/js/release_compare.js.
+          const visibleTorrents = [];
           group.torrents.forEach((t) => {
             const support = t.spanish_support;
             let show = false;
@@ -803,59 +925,14 @@ const filterBtns = document.querySelectorAll(".filter-btn");
             }
 
             if (!show) return;
-            visibleCount++;
-            const badge = getQualityBadge(t.title);
-            // escapeHtml cubre también el atributo: ningún metadato externo entra crudo
-            const safeMagnet = escapeHtml(t.magnet || "");
-
-            const copyBtnHTML = t.magnet
-              ? `<button type="button" data-magnet-copy="${safeMagnet}" class="text-on-surface-variant hover:text-primary transition-colors p-3 rounded-lg bg-surface-container-low hover:bg-surface-container border border-border-beige" title="Copiar Magnet">
-                                <span class="material-symbols-outlined text-[16px]">content_copy</span>
-                            </button>`
-              : "";
-
-            const delugeBtnHTML = t.magnet
-              ? `<button type="button" data-magnet-deluge="${safeMagnet}" class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 transition-all flex-grow md:flex-grow-0 justify-center group/deluge shadow-sm">
-                                <span class="material-symbols-outlined text-[16px]" data-role="deluge-icon">cloud_download</span> <span class="btn-text">Enviar a Deluge</span>
-                            </button>`
-              : `<span class="text-xs text-on-surface-variant">Sin link</span>`;
-
-            const fullSeasonBadge = t.is_full_season
-              ? `<span class="px-2 py-1 bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim flex-shrink-0 text-[10px] font-medium rounded border"><span class="material-symbols-outlined text-[10px] mr-1">star</span>Temporada Completa</span>`
-              : "";
-
-            torrentsHTML += `
-                            <div class="bg-tech-surface rounded-lg p-3 mb-3 border border-tech-border flex flex-col xl:flex-row gap-3 xl:items-center justify-between hover:bg-tech-dark/50 transition-colors">
-                                <div class="flex-grow w-full overflow-hidden">
-                                    <div class="flex flex-wrap items-center gap-2 mb-2">
-                                        ${fullSeasonBadge}
-                                        <span class="px-2 py-1 ${badge.class} flex-shrink-0 text-[10px] font-medium rounded border">${badge.text}</span>
-                                        ${t.quality !== "Desconocida" ? `<span class="px-2 py-1 bg-tech-border text-tech-text flex-shrink-0 text-[10px] rounded border border-tech-border/50">${escapeHtml(t.quality)}</span>` : ""}
-                                        ${t.codec ? `<span class="px-2 py-1 bg-tech-border text-tech-text flex-shrink-0 text-[10px] rounded border border-tech-border/50">${escapeHtml(t.codec)}</span>` : ""}
-                                        ${getSpanishBadge(t.spanish_support)}
-                                        ${t.audio_support ? `<span class="px-2 py-1 bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim flex-shrink-0 text-[10px] font-medium rounded border inline-flex items-center" title="Formato de audio detectado"><span class="material-symbols-outlined text-[10px] mr-1">volume_up</span>${escapeHtml(t.audio_support)}</span>` : ""}
-                                        ${getTechBadges(t)}
-                                        <span class="font-sans text-tech-text font-medium ml-auto flex-shrink-0">${escapeHtml(t.size_gb)} GB</span>
-                                    </div>
-                                    <p class="font-body-sm text-body-sm text-tech-secondary mb-2 truncate" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</p>
-                                    <div class="flex items-center gap-3 text-xs text-tech-secondary">
-                                        <span><span class="material-symbols-outlined text-[12px] text-tertiary-fixed-dim mr-1">arrow_upward</span> ${escapeHtml(t.seeders)}</span>
-                                        <span class="truncate"><span class="material-symbols-outlined text-[12px] text-tech-secondary mr-1">server</span> ${escapeHtml(t.tracker)}</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center w-full xl:w-auto gap-2 mt-2 xl:mt-0">
-                                    ${copyBtnHTML}
-                                    ${delugeBtnHTML}
-                                </div>
-                            </div>
-                        `;
+            visibleTorrents.push(t);
           });
 
-          if (visibleCount > 0) {
+          if (visibleTorrents.length > 0) {
             validGroups.push({
               info: info,
-              visibleTorrentsHTML: torrentsHTML,
-              visibleCount: visibleCount,
+              torrents: visibleTorrents,
+              visibleCount: visibleTorrents.length,
               groupKey: `fav_${info.title.replace(/\s+/g, "_")}_${info.year}`,
               episodes: buildEpisodeList(group.torrents),
             });
@@ -878,6 +955,181 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           resultsSection.classList.remove("hidden");
           document.getElementById('loadMoreContainer')?.classList.add('hidden');
       };
+
+      // =====================================================================
+      // Fase 2: marcar / guardar filtros actuales + restaurar desde la URL.
+      //
+      // Decisión de almacenamiento: SOLO se usa la URL (sin almacenamiento
+      // adicional en servidor y sin base de datos). "Guardar filtros actuales"
+      // escribe los parámetros de la búsqueda actual en la query string con
+      // history.replaceState (marca la URL actual) y copia el enlace completo
+      // al portapapeles; al abrir ese enlace, los filtros se restauran y se
+      // re-ejecuta la búsqueda si hay `query`. No se guarda nada sensible:
+      // solo los mismos parámetros públicos que ya recibe /api/search.
+      // =====================================================================
+
+      // Mismos parámetros que envía el submit (sin `page`): nada nuevo al backend.
+      function leerFiltrosActuales() {
+          const query = document.getElementById("query")?.value || "";
+          const minSize = hiddenMinSize.value;
+          const qualityTag = qualityInput.value;
+          const category =
+              document.querySelector('input[name="category"]:checked')?.value || "all";
+          const requireHdr = document.getElementById("filterHDR")?.checked || false;
+          const requireHevc = document.getElementById("filterHEVC")?.checked || false;
+          const sdrOnly = document.getElementById("filterSDR")?.checked || false;
+          const minBpp = document.getElementById("filterMinBpp")?.value || "0";
+          const sortMode =
+              document.getElementById("sortSelector")?.value || "seeders_desc";
+
+          const selectedLangs = [];
+          if (document.getElementById("langLatino")?.checked) selectedLangs.push("latino");
+          if (document.getElementById("langCastellano")?.checked) selectedLangs.push("castellano");
+          if (document.getElementById("langSub")?.checked) selectedLangs.push("sub");
+          if (document.getElementById("langOtro")?.checked) selectedLangs.push("otros");
+          const langFilterVal = selectedLangs.length > 0 ? selectedLangs.join(",") : "all";
+
+          return new URLSearchParams({
+              query: query,
+              min_size_gb: minSize,
+              quality_tag: qualityTag,
+              category: category,
+              hdr: String(requireHdr),
+              hevc: String(requireHevc),
+              sdr_only: String(sdrOnly),
+              min_bpp: minBpp,
+              sort: sortMode,
+              lang_filter: langFilterVal,
+          });
+      }
+
+      // Refleja los filtros actuales (+ vista) en la URL sin recargar ni enviar nada.
+      function sincronizarUrlFiltros() {
+          try {
+              const params = leerFiltrosActuales();
+              params.set('view', viewMode);
+              const qs = params.toString();
+              const url = window.location.pathname + (qs ? `?${qs}` : "");
+              window.history.replaceState(null, "", url);
+          } catch (err) {
+              console.warn('No se pudo sincronizar la URL de filtros:', err);
+          }
+      }
+
+      // Marca los botones de calidad según el quality_tag restaurado.
+      function aplicarBotonFiltroCalidad(valor) {
+          filterBtns.forEach((btn) => {
+              const activo = (btn.getAttribute("data-value") || "") === (valor || "");
+              btn.classList.toggle("active", activo);
+              btn.setAttribute("aria-pressed", String(activo));
+          });
+      }
+
+      function setChecked(id, checked) {
+          const el = document.getElementById(id);
+          if (el) el.checked = Boolean(checked);
+      }
+
+      // Aplica filtros (todos opcionales: solo se toca lo que venga en la URL).
+      function aplicarFiltros(params) {
+          const queryEl = document.getElementById("query");
+          if (params.has('query') && queryEl) queryEl.value = params.get('query') || "";
+
+          const category = params.get('category');
+          if (category) {
+              document.querySelectorAll('input[name="category"]').forEach((radio) => {
+                  radio.checked = radio.value === category;
+              });
+          }
+
+          const minSize = params.get('min_size_gb');
+          if (minSize !== null && minSize !== "") {
+              hiddenMinSize.value = minSize;
+              const visible = document.getElementById("visible_min_size");
+              if (visible) visible.value = minSize;
+          }
+
+          const qualityTag = params.get('quality_tag');
+          if (qualityTag !== null) {
+              qualityInput.value = qualityTag;
+              aplicarBotonFiltroCalidad(qualityTag);
+          }
+
+          // Booleanos: solo se tocan si vienen explícitos en la URL.
+          if (params.has('hdr')) setChecked("filterHDR", params.get('hdr') === 'true');
+          if (params.has('hevc')) setChecked("filterHEVC", params.get('hevc') === 'true');
+          if (params.has('sdr_only')) setChecked("filterSDR", params.get('sdr_only') === 'true');
+
+          const minBpp = params.get('min_bpp');
+          if (minBpp !== null) {
+              const bppSel = document.getElementById("filterMinBpp");
+              if (bppSel && Array.from(bppSel.options).some((o) => o.value === minBpp)) {
+                  bppSel.value = minBpp;
+              }
+          }
+
+          if (params.has('lang_filter')) {
+              const langs = (params.get('lang_filter') || 'all').split(',').map((s) => s.trim().toLowerCase());
+              const all = langs.includes('all');
+              setChecked("langLatino", !all && langs.includes('latino'));
+              setChecked("langCastellano", !all && langs.includes('castellano'));
+              setChecked("langSub", !all && langs.includes('sub'));
+              setChecked("langOtro", !all && langs.includes('otros'));
+          }
+
+          const sort = params.get('sort');
+          if (sort) {
+              const sortSel = document.getElementById("sortSelector");
+              if (sortSel && Array.from(sortSel.options).some((o) => o.value === sort)) {
+                  sortSel.value = sort;
+              }
+          }
+      }
+
+      // Acción del botón "Guardar filtros actuales".
+      function guardarFiltrosActuales() {
+          sincronizarUrlFiltros();
+          const status = document.getElementById('savedFiltersStatus');
+          const url = window.location.href;
+          copiarAlPortapapeles(url).then((ok) => {
+              if (status) {
+                  status.textContent = ok
+                      ? "Filtros guardados en la URL y enlace copiado. Podés marcar esta página como favorito."
+                      : "Filtros guardados en la URL. Copiá el enlace desde la barra de direcciones.";
+              }
+          }).catch(() => {
+              if (status) status.textContent = "Filtros guardados en la URL. Copiá el enlace desde la barra de direcciones.";
+          });
+      }
+
+      // Al cargar: restaura filtros + vista desde la URL (marcador guardado).
+      function restaurarFiltrosDesdeUrl() {
+          let params;
+          try {
+              params = new URLSearchParams(window.location.search);
+          } catch (err) {
+              aplicarVistaUI();
+              return;
+          }
+          if (Array.from(params.keys()).length === 0) {
+              aplicarVistaUI();
+              return;
+          }
+
+          aplicarFiltros(params);
+
+          const view = params.get('view');
+          if (VIEW_MODES_VALIDAS.includes(view)) {
+              viewMode = view;
+              try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (err) { /* noop */ }
+          }
+          aplicarVistaUI();
+
+          // Un marcador con búsqueda guardada vuelve a ejecutarla.
+          if ((params.get('query') || '').trim()) {
+              document.getElementById("searchForm")?.requestSubmit();
+          }
+      }
 
       document
         .getElementById("searchForm")
@@ -919,6 +1171,8 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           const errorMessage = document.getElementById("errorMessage");
 
           searchBtn.disabled = true;
+          selectionSearchPending = true;
+          actualizarBarraSeleccion();
           searchBtn.classList.add("opacity-75", "cursor-not-allowed");
           btnText.textContent = "Buscando...";
           btnSpinner.classList.remove("hidden");
@@ -1041,6 +1295,8 @@ const filterBtns = document.querySelectorAll(".filter-btn");
 
             // 200 con página vacía: es "sin resultados", no un error del servidor
             if (data.results.length === 0) {
+              globalCurrentResults = [];
+              podarSeleccionActual();
               mostrarResultadosVacios(
                 "No se encontraron resultados para esta búsqueda. Probá con otros términos o relajá los filtros de tamaño y calidad.",
               );
@@ -1050,6 +1306,8 @@ const filterBtns = document.querySelectorAll(".filter-btn");
             const validGroups = buildValidGroups(data.results);
 
             if (validGroups.length === 0) {
+              globalCurrentResults = [];
+              podarSeleccionActual();
               mostrarResultadosVacios(
                 "No se encontraron resultados tras aplicar los filtros locales de idioma (Intenta habilitar Otros, Latino, etc).",
               );
@@ -1065,6 +1323,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                 : validGroups.length;
 
             globalCurrentResults = validGroups;
+            podarSeleccionActual();
             globalRenderedCount = 0;
             resultsList.innerHTML = "";
 
@@ -1092,6 +1351,9 @@ const filterBtns = document.querySelectorAll(".filter-btn");
               // Terminó la búsqueda (éxito o error): si el usuario tocó un
               // filtro mientras estaba en vuelo, se repite una sola vez.
               busquedaEnCurso = false;
+              selectionSearchPending = false;
+              podarSeleccionActual();
+              actualizarBarraSeleccion();
               dispararRefreshPendiente();
             }
           }
@@ -1104,6 +1366,56 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           .getElementById("sortSelector")
           ?.addEventListener("change", refrescarBusquedaFiltrada);
 
+        // --- Fase 2: cambio de vista compacta / detallada ---------------------
+        // OJO: los botones usan `data-view-mode`; el contenedor usa
+        // `data-view-current` (nombre distinto) para que `closest()` no
+        // confunda el contenedor con un botón y no robe otros clics internos.
+        function aplicarVistaUI() {
+            document.querySelectorAll('button[data-view-mode]').forEach((btn) => {
+                const activo = btn.getAttribute('data-view-mode') === viewMode;
+                btn.setAttribute('aria-pressed', String(activo));
+                btn.classList.toggle('active', activo);
+            });
+            document.getElementById('resultsList')?.setAttribute('data-view-current', viewMode);
+        }
+
+        function setViewMode(mode) {
+            if (!VIEW_MODES_VALIDAS.includes(mode) || mode === viewMode) {
+                aplicarVistaUI();
+                return;
+            }
+            viewMode = mode;
+            try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (err) { /* noop */ }
+            aplicarVistaUI();
+            sincronizarUrlFiltros(); // refleja la vista en la URL guardable
+            renderResults();         // re-renderiza sin perder metadatos
+        }
+
+        // Re-render completo conservando todo el estado actual (orden, página,
+        // filtros y metadatos por release): solo cambia la presentación.
+        function renderResults() {
+            const resultsList = document.getElementById("resultsList");
+            if (!resultsList) return;
+            resultsList.innerHTML = "";
+            globalRenderedCount = 0;
+            renderNextBatch();
+            podarSeleccionActual();
+        }
+
+        function podarSeleccionActual() {
+            const rc = window.MTReleaseCompare;
+            if (!rc || typeof rc.pruneSelection !== "function") return;
+            const torrents = globalCurrentResults.flatMap((group) =>
+                Array.isArray(group.torrents) ? group.torrents : []
+            );
+            const pruned = rc.pruneSelection(seleccionados, torrents);
+            if (pruned.size === seleccionados.size) return;
+            seleccionados.forEach((_value, key) => {
+                if (!pruned.has(key)) seleccionados.delete(key);
+            });
+            actualizarBarraSeleccion();
+        }
+
         // FUNCIÓN DE RENDERIZADO POR LOTES (LAZY LOADING MANUAL)
         function renderNextBatch() {
             const fragment = document.createDocumentFragment();
@@ -1113,7 +1425,19 @@ const filterBtns = document.querySelectorAll(".filter-btn");
             const nextBatch = globalCurrentResults.slice(globalRenderedCount, globalRenderedCount + RESULTS_PER_PAGE);
             
             nextBatch.forEach((groupObj) => {
-               const { info, visibleTorrentsHTML, visibleCount, groupKey, episodes } = groupObj;
+               const { info, torrents, visibleCount, groupKey, episodes } = groupObj;
+
+               // Fase 2: render seguro (escapado) compacto o detallado por grupo.
+               const rc = window.MTReleaseCompare;
+               const visibleTorrentsHTML = rc
+                 ? rc.renderTorrentsForGroup(torrents || [], viewMode, info.title, {
+                     // Fase 4: selección múltiple; se restaura tras re-render.
+                     activa: true,
+                     seleccionadas: seleccionados,
+                     grupoKey: groupKey || "",
+                     grupoTitulo: info.title || "",
+                   })
+                 : "";
                
                const posterImg = info.poster_url
                 ? `<img src="${escapeHtml(info.poster_url)}" alt="${escapeHtml(info.title)}" class="w-full h-[400px] object-cover object-top border-b border-border-beige" loading="lazy">`
@@ -1309,6 +1633,198 @@ const filterBtns = document.querySelectorAll(".filter-btn");
             }
         }
 
+        // =====================================================================
+        // Fase 4: selección y envío de MULTIPLES torrents a Deluge
+        //
+        // - Solo se seleccionan torrents aceptables y accesibles (visibles +
+        //   magnet/URL válida; el checkbox solo se renderiza para esos).
+        // - La selección se conserva durante re-renderizados y durante la
+        //   confirmación; cancelar no la toca; nada se hace destructivo hasta
+        //   confirmar explícitamente.
+        // - Duplicados por magnet/infohash: no se cuentan ni se envían dos
+        //   veces (además, el backend revalida y deduplica el lote).
+        // - Confirmación antes de enviar; resultado individual por torrent;
+        //   los fallos parciales no se presentan como éxito total.
+        // =====================================================================
+
+        const MULTI_ESTADOS = {
+            enviado: { label: "Enviado", clase: "text-tertiary-fixed-dim" },
+            duplicado: { label: "Ya existente / duplicado", clase: "text-on-surface-variant" },
+            rechazado: { label: "Rechazado por validación", clase: "text-error" },
+            error: { label: "Error del servicio", clase: "text-error" },
+        };
+
+        // Resultados seguros se renderizan con textContent (nada sin escapar).
+        // Resumen de la selección preservando separación por obra/temporada.
+        function resumenSeleccion() {
+            const items = Array.from(seleccionados.values());
+            const lotes = new Map();
+            items.forEach((it) => {
+                const clave = (it.grupo_key || it.obra || "") + "|" +
+                    (it.temporada === null || it.temporada === undefined || it.temporada === "" ? "" : String(it.temporada)) + "|" +
+                    (it.es_temporada_completa ? "1" : "0");
+                if (!lotes.has(clave)) {
+                    lotes.set(clave, {
+                        obra: it.obra || it.grupo_key || "(sin obra)",
+                        temporada: it.temporada,
+                        es_temporada_completa: !!it.es_temporada_completa,
+                        n: 0,
+                    });
+                }
+                lotes.get(clave).n += 1;
+            });
+            return { total: items.length, lotes: Array.from(lotes.values()) };
+        }
+
+        function actualizarBarraSeleccion() {
+            const bar = document.getElementById("multiSelectBar");
+            const countEl = document.getElementById("multiCount");
+            const sendBtn = document.getElementById("multiSendBtn");
+            const n = seleccionados.size;
+            if (countEl) countEl.textContent = String(n);
+            if (sendBtn) sendBtn.disabled = n === 0 || selectionSearchPending;
+            if (bar) bar.hidden = n === 0;
+            // Si la selección cambia, la confirmación pendiente se cierra
+            // (sin tocar la selección).
+            ocultarConfirmacionMulti();
+        }
+
+        function ocultarConfirmacionMulti() {
+            const panel = document.getElementById("multiConfirmPanel");
+            if (panel) panel.hidden = true;
+        }
+
+        // Paso 1: mostrar confirmación. NO se toca ni se limpia la selección.
+        function mostrarConfirmacionMulti() {
+            if (seleccionados.size === 0) return; // lote vacío: no se envía nada
+            const panel = document.getElementById("multiConfirmPanel");
+            const resumenEl = document.getElementById("multiConfirmResumen");
+            const info = resumenSeleccion();
+            if (resumenEl) {
+                // textContent: nada dinámico se inserta como HTML.
+                const lineas = info.lotes.map((l) => {
+                    const t = (l.temporada === null || l.temporada === undefined || l.temporada === "" ? "" : (" · temporada " + l.temporada));
+                    const pack = l.es_temporada_completa ? " · temporada completa" : "";
+                    return "• " + l.n + " en " + l.obra + t + pack;
+                });
+                resumenEl.textContent =
+                    "Se enviarán " + info.total + " torrent(s), sin duplicados, a Deluge. " +
+                    "La selección no se pierde. " + lineas.join(" ");
+            }
+            if (panel) panel.hidden = false;
+        }
+
+        // Paso 2 (tras confirmar): POST /api/deluge/add-batch con los items.
+        // La selección NO se limpia; los resultados se muestran por torrent.
+        async function enviarSeleccionados() {
+            const confirmBtn = document.getElementById("multiConfirmBtn");
+            if (seleccionados.size === 0) { ocultarConfirmacionMulti(); return; } // lote vacío seguro
+            const items = Array.from(seleccionados.values()).map((it) => ({
+                magnet: it.magnet,
+                titulo: it.titulo || undefined,
+                grupo_key: it.grupo_key || undefined,
+                obra: it.obra || undefined,
+                temporada: (it.temporada === "" || it.temporada === undefined) ? null : it.temporada,
+                es_temporada_completa: !!it.es_temporada_completa,
+            }));
+
+            ocultarConfirmacionMulti();
+            if (confirmBtn) confirmBtn.disabled = true;
+            setMultiStatus("Enviando lote a Deluge…");
+            try {
+                const res = await fetch("/api/deluge/add-batch", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(apiToken ? { "X-Api-Token": apiToken } : {}),
+                    },
+                    body: JSON.stringify({ items }),
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok) {
+                    // Error de lote (p. ej. lote vacío/no autorizado): no se
+                    // reporta éxito; la selección se conserva.
+                    const msg = (data && (data.error || data.mensaje)) || "Error en el envío por lotes.";
+                    setMultiStatus("No se envió nada: " + msg);
+                    renderResultadosMulti(null, msg);
+                    return;
+                }
+                // Fallos parciales NO hacen parecer exitoso todo el lote.
+                if (data && data.ok === true) {
+                    setMultiStatus("Lote procesado sin fallos.");
+                } else {
+                    const r = (data && data.resumen) || {};
+                    setMultiStatus(
+                        "Lote procesado con fallos: " +
+                        (r.enviado || 0) + " enviado(s), " +
+                        (r.duplicado || 0) + " duplicado(s), " +
+                        (r.rechazado || 0) + " rechazado(s), " +
+                        (r.error || 0) + " error(es). No se reporta éxito total."
+                    );
+                }
+                renderResultadosMulti(data, null);
+            } catch (err) {
+                // Error de red: no se sabe si algo se envió; NO se dice éxito.
+                const msg = "No se pudo completar el envío por lotes. Revisá Deluge antes de reintentar.";
+                setMultiStatus(msg);
+                renderResultadosMulti(null, msg);
+            } finally {
+                if (confirmBtn) confirmBtn.disabled = false;
+            }
+        }
+
+        function setMultiStatus(texto) {
+            const el = document.getElementById("multiStatus");
+            if (el) el.textContent = texto;
+        }
+
+        // Renderizado SEGURO de resultados individuales (textContent; nada sin escapar).
+        function renderResultadosMulti(data, errorMsg) {
+            const cont = document.getElementById("multiResults");
+            if (!cont) return;
+            cont.textContent = "";
+            if (errorMsg) {
+                const p = document.createElement("p");
+                p.className = "text-error text-xs";
+                p.textContent = errorMsg; // textContent: seguro
+                cont.appendChild(p);
+                return;
+            }
+            const resultados = (data && Array.isArray(data.resultados)) ? data.resultados : [];
+            if (resultados.length === 0) return;
+
+            const ul = document.createElement("ul");
+            ul.className = "flex flex-col gap-1 mt-2";
+            resultados.forEach((r) => {
+                const li = document.createElement("li");
+                li.className = "text-xs flex flex-wrap items-center gap-2";
+                const meta = MULTI_ESTADOS[r.resultado] || { label: String(r.resultado || ""), clase: "" };
+                const estado = document.createElement("span");
+                estado.className = "font-semibold " + meta.clase;
+                estado.textContent = meta.label; // textContent: seguro
+                const titulo = document.createElement("span");
+                titulo.className = "text-tech-secondary break-words";
+                titulo.textContent = r.titulo || "(sin título)";
+                const detalle = document.createElement("span");
+                detalle.className = "text-tech-secondary";
+                detalle.textContent = r.detalle ? "— " + r.detalle : "";
+                li.appendChild(estado);
+                li.appendChild(titulo);
+                if (detalle.textContent) li.appendChild(detalle);
+                ul.appendChild(li);
+            });
+            cont.appendChild(ul);
+        }
+
+        function limpiarSeleccionMulti() {
+            seleccionados.clear();
+            // refleja el estado en los checkboxes actualmente renderizados
+            document.querySelectorAll('input[data-torrent-select]').forEach((cb) => { cb.checked = false; });
+            actualizarBarraSeleccion();
+            setMultiStatus("");
+            renderResultadosMulti(null, null);
+        }
+
         // --- Delegación de eventos ---
         // Toda acción que depende de datos externos se resuelve por atributos data-*,
         // nunca interpolando código dentro de un atributo onclick.
@@ -1343,7 +1859,61 @@ const filterBtns = document.querySelectorAll(".filter-btn");
             }
         };
 
+        // Fase 4: cambios en la selección múltiple (delegado; no re-renderiza
+        // ni re-consulta; la selección sobrevive a re-renderizados y confirmación).
+        document.addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-torrent-select]');
+    if (!cb) return;
+    const key = cb.getAttribute('data-dedupe-key');
+    if (!key) return;
+    if (cb.checked) {
+        // `magnet` crudo en atributo escapado; no se inserta como HTML.
+        const temporada = cb.getAttribute('data-temporada');
+        seleccionados.set(key, {
+            magnet: cb.getAttribute('data-magnet') || "",
+            titulo: cb.getAttribute('data-titulo') || undefined,
+            grupo_key: cb.getAttribute('data-grupo-key') || undefined,
+            obra: cb.getAttribute('data-obra') || undefined,
+            temporada: temporada === "" || temporada === null ? null : temporada,
+            es_temporada_completa: cb.getAttribute('data-es-temporada-completa') === 'true',
+        });
+    } else {
+        seleccionados.delete(key);
+    }
+    actualizarBarraSeleccion();
+});
+
         document.addEventListener('click', (e) => {
+    // Fase 4: controles de selección múltiple (delegados; sin handlers inline)
+    // Confirmación antes de enviar; cancelar no toca la selección.
+    const multiSend = e.target.closest('[data-multi-send]');
+    if (multiSend) { mostrarConfirmacionMulti(); return; }
+    const multiConfirm = e.target.closest('[data-multi-confirm]');
+    if (multiConfirm) { enviarSeleccionados(); return; }
+    const multiCancel = e.target.closest('[data-multi-cancel]');
+    if (multiCancel) { ocultarConfirmacionMulti(); return; } // selección intacta
+    const multiClear = e.target.closest('[data-multi-clear]');
+    if (multiClear) { limpiarSeleccionMulti(); return; }
+
+    // Fase 2: cambio de vista compacta/detallada (delegado, accesible por teclado)
+    const viewBtn = e.target.closest('button[data-view-mode]');
+    if (viewBtn) {
+        setViewMode(viewBtn.getAttribute('data-view-mode'));
+        return;
+    }
+
+    // NOTA: data-magnet-deluge="..." y data-magnet-copy="..." los renderiza
+    // MTReleaseCompare (static/js/release_compare.js) con escapado; aquí solo
+    // se resuelven por delegación con closest('[data-magnet-deluge]') /
+    // closest('[data-magnet-copy]'). Nunca handlers inline.
+
+    // Fase 2: marcar / guardar filtros actuales (sin almacenamiento en servidor)
+    const saveFiltersBtn = e.target.closest('[data-save-filters]');
+    if (saveFiltersBtn) {
+        guardarFiltrosActuales();
+        return;
+    }
+
     const copyBtn = e.target.closest('[data-magnet-copy]');
     if (copyBtn) {
         const magnet = copyBtn.getAttribute('data-magnet-copy');
@@ -1587,3 +2157,6 @@ const exportResults = (format) => {
 
 document.getElementById("exportJsonBtn")?.addEventListener("click", () => exportResults("json"));
 document.getElementById("exportCsvBtn")?.addEventListener("click", () => exportResults("csv"));
+
+// Fase 2: aplicar vista y restaurar filtros guardados en la URL al cargar.
+restaurarFiltrosDesdeUrl();
