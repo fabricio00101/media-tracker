@@ -7,11 +7,22 @@ redirecciones de Prowlarr y descarga física de .torrent.
 from unittest.mock import patch, MagicMock
 
 import requests
+import socket
+import pytest
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+@pytest.fixture(autouse=True)
+def fake_public_dns():
+    """Keep DNS pinning tests deterministic without resolving test hosts."""
+
+    answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+    with patch("routes.deluge.socket.getaddrinfo", return_value=answer):
+        yield
+
 
 def _mock_response(status_code=200, json_data=None, raise_exc=None, content=b"", headers=None):
     """Devuelve un MagicMock que imita un requests.Response."""
@@ -80,7 +91,7 @@ def test_deluge_add_con_error_en_respuesta(client):
             "/api/deluge/add", json={"magnet": "magnet:?xt=urn:btih:abc"}
         )
     assert resp.status_code == 500
-    assert "Error insertando en Deluge" in resp.get_json()["error"]
+    assert "Error del servicio Deluge" in resp.get_json()["error"]
 
 
 @patch("routes.deluge.config.DELUGE_URL", "http://deluge:8112")
@@ -133,7 +144,7 @@ def test_deluge_login_connection_error(client):
             "/api/deluge/add", json={"magnet": "magnet:?xt=urn:btih:abc"}
         )
     assert resp.status_code == 503
-    assert "No se pudo conectar a Deluge" in resp.get_json()["error"]
+    assert "No se pudo conectar al servicio Deluge" in resp.get_json()["error"]
 
 
 @patch("routes.deluge.config.DELUGE_URL", "http://deluge:8112")
@@ -265,16 +276,20 @@ def test_deluge_redireccion_a_url_no_segura(client):
     mock_session = MagicMock()
     mock_session.post.return_value = login_res
 
-    # _is_safe_remote_url se llama 2 veces: URL original (True) y redirección (False)
+    # La URL de redirección se valida directamente para mantener el error genérico.
     with patch("routes.deluge.requests.Session", return_value=mock_session), \
          patch("routes.deluge.requests.get", return_value=t_res), \
-         patch("routes.deluge._is_safe_remote_url", side_effect=[True, False]):
+         patch("routes.deluge._is_safe_remote_url", return_value=True), \
+         patch(
+             "routes.deluge._remote_url_rejection_reason",
+             return_value="la URL apunta a un destino no permitido",
+         ):
         resp = client.post(
             "/api/deluge/add",
             json={"magnet": "http://prowlarr:9696/api/download/123"},
         )
-    assert resp.status_code == 400
-    assert "Redirección rechazada" in resp.get_json()["error"]
+    assert resp.status_code == 502
+    assert "No se pudo validar" in resp.get_json()["error"]
 
 
 @patch("routes.deluge.config.DELUGE_URL", "http://deluge:8112")

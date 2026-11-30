@@ -43,6 +43,15 @@ def _response(status_code=200, headers=None, content=b""):
     return res
 
 
+@pytest.fixture(autouse=True)
+def fake_public_dns():
+    """Make DNS pinning deterministic; explicit DNS cases replace this stub."""
+
+    answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+    with patch("routes.deluge.socket.getaddrinfo", return_value=answer):
+        yield
+
+
 # ---------------------------------------------------------------------------
 # A1 — SSRF: IPv4 mapeada en IPv6 y validación de cada redirección
 # ---------------------------------------------------------------------------
@@ -61,12 +70,16 @@ def test_download_torrent_valida_cada_redireccion():
     redirect = _response(302, {"Location": "http://metadata.local/x.torrent"})
 
     with patch(
-        "routes.deluge._is_safe_remote_url", side_effect=[True, False]
+        "routes.deluge._is_safe_remote_url", return_value=True
+    ), patch(
+        "routes.deluge._remote_url_rejection_reason",
+        return_value="la URL apunta a un destino no permitido",
     ), patch("routes.deluge.requests.get", return_value=redirect) as mock_get:
         with pytest.raises(deluge_mod.TorrentDownloadError) as exc:
             deluge_mod._download_torrent("http://prowlarr.local/dl")
 
-    assert exc.value.status == 400
+    assert exc.value.status == 502
+    assert "No se pudo validar" in exc.value.message
     assert mock_get.call_count == 1
     for _args, kwargs in mock_get.call_args_list:
         assert kwargs["allow_redirects"] is False

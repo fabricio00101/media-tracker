@@ -130,7 +130,7 @@ def _fetch_runtime(media_type, tmdb_id):
         logging.warning(
             "Error consultando duración en TMDB (%s %s): %s",
             media_type,
-            tmdb_id,
+            redact_secrets(tmdb_id),
             redact_secrets(e),
         )
         return None
@@ -211,13 +211,15 @@ def get_tmdb_info(query_title, year=None, is_tv=False):
                     continue
                 else:
                     logging.warning(
-                        f"TMDB status {res.status_code} al consultar '{query_title}'"
+                        "TMDB status %s al consultar '%s'",
+                        res.status_code,
+                        redact_secrets(query_title),
                     )
                     break
             except Exception as e:
                 logging.warning(
                     "Error consultando TMDB para '%s': %s",
-                    query_title,
+                    redact_secrets(query_title),
                     redact_secrets(e),
                 )
                 break

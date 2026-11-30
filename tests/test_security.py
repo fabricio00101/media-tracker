@@ -7,6 +7,7 @@ import pytest
 import requests
 
 import routes.deluge as deluge_mod
+from utils.security import redact_secrets
 
 
 # ---------------------------------------------------------------------------
@@ -76,8 +77,10 @@ def test_deluge_rechaza_url_ssrf(client):
             "/api/deluge/add",
             json={"magnet": "http://169.254.169.254/latest/meta-data/"},
         )
-        assert resp.status_code == 400
-        assert "no está permitido" in resp.get_json()["error"]
+        assert resp.status_code == 502
+        assert resp.get_json()["error"] == deluge_mod.SAFE_REMOTE_URL_ERROR
+        assert "169.254.169.254" not in resp.get_data(as_text=True)
+        assert "http://" not in resp.get_data(as_text=True)
         mock_get.assert_not_called()
 
 
@@ -177,3 +180,86 @@ def test_deluge_token_authorization(client):
         headers={"Authorization": "Bearer token-secreto-123"},
     )
     assert res_ok_auth.status_code in (401, 503)
+
+
+@pytest.mark.parametrize(
+    "source,secrets",
+    [
+        ("https://usuario:clave-url@media.example/dl", ["usuario:clave-url"]),
+        ("redis://:clave-redis@cache.example:6379/0", ["clave-redis"]),
+        ("Authorization: Bearer token-bearer-123", ["token-bearer-123"]),
+        ('{"password": "clave-json", "token": "token-json"}', ["clave-json", "token-json"]),
+        ("api_key=clave-api&access_token=token-acceso", ["clave-api", "token-acceso"]),
+        (
+            'https://u:pw@host/x?api_key=api-secret Authorization: Bearer bearer-secret '
+            '{"client_secret": "json-secret"}',
+            ["u:pw", "api-secret", "bearer-secret", "json-secret"],
+        ),
+    ],
+)
+def test_redact_secrets_cubre_formatos_comunes(source, secrets):
+    result = redact_secrets(source)
+    for secret in secrets:
+        assert secret not in result
+    assert "***" in result
+
+
+def test_ssrf_error_no_revela_destino_y_log_conserva_detalle(client, caplog):
+    def fake_dns(host, port, *args, **kwargs):
+        destinos = {
+            "127.0.0.1": "127.0.0.1",
+            "localhost": "127.0.0.1",
+            "metadata.example": "169.254.169.254",
+            "slow.example": "93.184.216.34",
+        }
+        if host == "invalid.example":
+            raise socket.gaierror(-2, "Name or service not known")
+        ip = destinos.get(host, "93.184.216.34")
+        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        return [(family, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+    login = MagicMock()
+    login.json.return_value = {"result": True}
+    mock_session = MagicMock()
+    mock_session.post.return_value = login
+
+    def download(url, **kwargs):
+        if "slow.example" in url:
+            raise requests.Timeout(
+                "https://usuario:clave-url@slow.example/dl?api_key=clave-api"
+            )
+        raise AssertionError("El destino bloqueado no debe iniciar una descarga")
+
+    targets = [
+        ("http://127.0.0.1/private", "127.0.0.1"),
+        ("http://localhost/private", "localhost"),
+        ("http://metadata.example/latest", "169.254.169.254"),
+        ("http://invalid.example/private", "invalid.example"),
+        ("https://slow.example/dl?api_key=clave-api", "slow.example"),
+    ]
+    with patch.object(deluge_mod.config, "DELUGE_URL", "http://deluge:8112"), \
+         patch.object(deluge_mod.config, "DELUGE_PASSWORD", "mock_pass"), \
+         patch.object(deluge_mod.config, "SSRF_ALLOW_PRIVATE_TARGETS", False), \
+         patch.object(deluge_mod.requests, "Session", return_value=mock_session), \
+         patch.object(deluge_mod.socket, "getaddrinfo", side_effect=fake_dns), \
+         patch.object(deluge_mod.requests, "get", side_effect=download):
+        for url, detail in targets:
+            response = client.post("/api/deluge/add", json={"magnet": url})
+            assert response.status_code == 502
+            assert response.get_json()["error"] == deluge_mod.SAFE_REMOTE_URL_ERROR
+            body = response.get_data(as_text=True)
+            assert detail not in body
+            assert "http://" not in body and "https://" not in body
+            assert "clave-api" not in body and "clave-url" not in body
+
+        invalid_scheme = client.post(
+            "/api/deluge/add", json={"magnet": "file:///C:/private/file.torrent"}
+        )
+        assert invalid_scheme.status_code == 400
+        assert "file:///C:/private" not in invalid_scheme.get_data(as_text=True)
+
+    assert "127.0.0.1" in caplog.text
+    assert "169.254.169.254" in caplog.text
+    assert "invalid.example" in caplog.text
+    assert "clave-api" not in caplog.text
+    assert "clave-url" not in caplog.text
