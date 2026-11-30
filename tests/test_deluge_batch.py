@@ -746,3 +746,79 @@ def test_infohash_torrent_extrae_sha1_info():
     assert deluge_mod._infohash_torrent(torrent_bytes) == hashlib.sha1(info).hexdigest()
     assert deluge_mod._infohash_torrent(b"no es torrent") is None
     assert deluge_mod._infohash_torrent(b"") is None
+
+
+# ===========================================================================
+# Campos de agrupación/título no-string: rechazo seguro ANTES de la Fase B
+# ===========================================================================
+
+@pytest.mark.parametrize("campo", ["grupo_key", "obra", "titulo", "title"])
+@pytest.mark.parametrize("valor", [["x"], {"a": 1}, 123])
+def test_campo_texto_no_string_se_rechaza_sin_tocar_deluge(
+    client, deluge_env, campo, valor
+):
+    """Un list/dict/int en grupo_key/obra/titulo no debe llegar a Deluge ni red."""
+    with patch.object(deluge_mod.requests, "Session") as mock_session, \
+         patch.object(deluge_mod.requests, "get") as download:
+        resp = _post(client, {"items": [{"magnet": MAGNET_A, campo: valor}]})
+    body = resp.get_json()
+    assert resp.status_code == 200
+    assert body["resultados"][0]["resultado"] == "rechazado"
+    assert body["resultados"][0]["magnet"] is None
+    assert body["ok"] is False
+    # El item inválido nunca se envía: no se abre sesión ni se descarga nada.
+    mock_session.assert_not_called()
+    download.assert_not_called()
+
+
+def test_grupo_key_lista_rechazado_no_rompe_respuesta(client, deluge_env):
+    """El bug original: grupo_key no hashable producía 500 al agrupar lotes."""
+    with patch.object(deluge_mod.requests, "Session") as mock_session:
+        resp = _post(client, {"items": [{"magnet": MAGNET_A, "grupo_key": ["x"]}]})
+    # Ya no hay 500: se informa el rechazo individual y la agrupación no falla.
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["resultados"][0]["resultado"] == "rechazado"
+    assert body["resumen"]["rechazado"] == 1
+    assert isinstance(body["lotes"], list)
+    mock_session.assert_not_called()
+
+
+def test_item_tipo_invalido_no_impide_enviar_hermano_valido(client, deluge_env):
+    """Un rechazo por tipo no bloquea al resto del lote ni lo cuenta como envío."""
+    s = _session(adds=[_add_ok()])
+    with patch.object(deluge_mod.requests, "Session", return_value=s):
+        resp = _post(client, {"items": [
+            {"magnet": MAGNET_A, "grupo_key": ["x"]},
+            {"magnet": MAGNET_B, "grupo_key": "ok"},
+        ]})
+    body = resp.get_json()
+    assert [r["resultado"] for r in body["resultados"]] == ["rechazado", "enviado"]
+    assert len(_sent_adds(s)) == 1
+    assert _sent_adds(s)[0].kwargs["json"]["params"][0] == MAGNET_B
+
+
+def test_clave_lote_y_agrupar_no_lanzan_con_valores_no_string():
+    """_clave_lote/_agrupar_lotes son robustos aunque se cuele un valor no-string."""
+    clave = deluge_mod._clave_lote({
+        "grupo_key": ["x"],
+        "obra": {"a": 1},
+        "temporada": [1],
+        "es_temporada_completa": True,
+    })
+    assert isinstance(clave, tuple)
+    hash(clave)  # hashable: no debe lanzar "unhashable type"
+
+    resultados = [
+        {
+            "indice": 0, "grupo_key": ["x"], "obra": None, "temporada": None,
+            "es_temporada_completa": False, "resultado": deluge_mod.BATCH_RECHAZADO,
+        },
+        {
+            "indice": 1, "grupo_key": None, "obra": {"b": 2}, "temporada": [3],
+            "es_temporada_completa": False, "resultado": deluge_mod.BATCH_ENVIADO,
+        },
+    ]
+    lotes = deluge_mod._agrupar_lotes(resultados)
+    assert isinstance(lotes, list) and len(lotes) == 2
+    assert all(isinstance(l["resultados"], list) for l in lotes)

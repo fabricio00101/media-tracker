@@ -639,7 +639,9 @@ def _grupo_de_item(item):
 def _clave_lote(grupo):
     """Clave de separación de lotes por obra + temporada (+pack de temporada)."""
     return (
-        grupo.get("grupo_key") or grupo.get("obra") or "",
+        # str(): un valor no-string (list/dict) nunca debe romper el diccionario
+        # de agrupación con "unhashable type".
+        str(grupo.get("grupo_key") or grupo.get("obra") or ""),
         str(grupo.get("temporada")) if grupo.get("temporada") not in (None, "") else "",
         bool(grupo.get("es_temporada_completa")),
     )
@@ -774,6 +776,19 @@ def add_batch_to_deluge():
             resultados[i] = _resultado_batch(
                 i, {}, None, BATCH_RECHAZADO,
                 "Item inválido: se espera un objeto con campo 'magnet' o una cadena magnet/URL.",
+            )
+            continue
+
+        # Los campos de agrupación/título son texto (o ausentes). Un list/dict
+        # aquí rompería la agrupación de la respuesta ("unhashable type") y no
+        # es un dato válido del release: se rechaza antes de la Fase B.
+        if any(
+            item.get(name) is not None and not isinstance(item.get(name), str)
+            for name in ("titulo", "title", "grupo_key", "obra")
+        ):
+            resultados[i] = _resultado_batch(
+                i, {}, None, BATCH_RECHAZADO,
+                "Campos de texto inválidos: 'titulo'/'title', 'grupo_key' y 'obra' deben ser texto (o ausentes).",
             )
             continue
 
@@ -1023,6 +1038,17 @@ def add_batch_to_deluge():
     else:
         estado = "error"
 
+    # La agrupación es informativa: si fallara, un envío YA realizado no debe
+    # convertirse en un 500 sin resultados individuales. Se degrada a [].
+    try:
+        lotes = _agrupar_lotes(resultados)
+    except Exception as e:
+        logging.error(
+            "No se pudo agrupar el lote de Deluge para la respuesta: %s",
+            redact_secrets(e),
+        )
+        lotes = []
+
     return jsonify(
         {
             "ok": ok,
@@ -1037,7 +1063,7 @@ def add_batch_to_deluge():
             "duplicados": duplicados,          # no contados ni reenviados
             "resumen": {**resumen, "total": total_contado, "duplicados": duplicados},
             "resultados": resultados,
-            "lotes": _agrupar_lotes(resultados),
+            "lotes": lotes,
         }
     )
 
