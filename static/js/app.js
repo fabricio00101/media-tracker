@@ -1492,6 +1492,12 @@ const filterBtns = document.querySelectorAll(".filter-btn");
             } else {
                 loadMoreContainer.classList.add('hidden');
             }
+
+            // Fase 4 (carga incremental): tras anexar el lote, quitar de la
+            // selección lo que ya no corresponda a los resultados vigentes y
+            // refrescar contador/barra. Antes solo se hacía en renderResults.
+            podarSeleccionActual();
+            actualizarBarraSeleccion();
         }
         
         // Carga de la siguiente página desde el servidor

@@ -63,6 +63,39 @@ check(
   ).has(k1),
   "pruneSelection usa la misma normalización de infohash"
 );
+
+// --- Poda incremental tras "Cargar más" (render por lotes) -----------------
+// renderNextBatch anexa un lote al conjunto ya renderizado; la poda debe
+// conservar las selecciones válidas de ambos lotes y solo descartar las que
+// no correspondan a ningún torrent vigente.
+const INFOHASH_C = "c".repeat(40);
+const INFOHASH_D = "d".repeat(40);
+const lote1 = [torrent({ magnet: "magnet:?xt=urn:btih:" + INFOHASH_A })];
+const lote2 = [torrent({ magnet: "magnet:?xt=urn:btih:" + INFOHASH_C })];
+const renderizadoAcumulado = lote1.concat(lote2); // lote2 ya anexado
+const seleccionIncremental = new Map([
+  ["infohash:" + INFOHASH_A, { magnet: lote1[0].magnet }],
+  ["infohash:" + INFOHASH_C, { magnet: lote2[0].magnet }],
+  ["infohash:" + INFOHASH_D, { magnet: "magnet:?xt=urn:btih:" + INFOHASH_D }],
+]);
+const podadaIncremental = rc.pruneSelection(seleccionIncremental, renderizadoAcumulado);
+check(
+  podadaIncremental.size === 2 &&
+    podadaIncremental.has("infohash:" + INFOHASH_A) &&
+    podadaIncremental.has("infohash:" + INFOHASH_C),
+  "poda incremental conserva selecciones válidas del lote previo y del nuevo"
+);
+check(
+  !podadaIncremental.has("infohash:" + INFOHASH_D),
+  "poda incremental elimina la selección que no está en resultados vigentes"
+);
+check(seleccionIncremental.size === 3, "poda incremental no muta el Map original");
+// Antes de anexar el lote 2, una selección del lote 2 no corresponde todavía.
+const podadaSoloLote1 = rc.pruneSelection(seleccionIncremental, lote1);
+check(
+  podadaSoloLote1.size === 1 && podadaSoloLote1.has("infohash:" + INFOHASH_A),
+  "poda con solo el primer lote descarta lo aún no renderizado"
+);
 // base32 <-> hex del mismo infohash
 function hexToBase32(hex) {
   const bytes = Buffer.from(hex, "hex");

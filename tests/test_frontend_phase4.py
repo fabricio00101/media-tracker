@@ -101,6 +101,18 @@ def test_seleccion_se_poda_sin_limpiar_en_render(app_js, rc_js):
     assert "selectionSearchPending" in app_js
 
 
+def test_render_next_batch_poda_y_actualiza_barra(app_js):
+    """Tras anexar un lote en renderNextBatch, se poda y se refresca la barra."""
+    bloque = app_js[
+        app_js.index("function renderNextBatch()"):
+        app_js.index("function sendToDeluge")
+    ]
+    assert "podarSeleccionActual()" in bloque
+    assert "actualizarBarraSeleccion()" in bloque
+    # La poda no debe limpiar la selección de forma destructiva.
+    assert "seleccionados.clear()" not in bloque
+
+
 def test_confirmacion_antes_de_enviar(app_js, index_html):
     # paso 1 confirmación; paso 2 envío; cancelar no toca selección
     assert "mostrarConfirmacionMulti" in app_js
