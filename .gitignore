@@ -35,9 +35,17 @@ wheels/
 *.egg
 
 # Cobertura de tests
+.pytest_cache/
 .coverage
 coverage.xml
 htmlcov/
+
+# Logs de ejecución y rotación
+log/
+logs/
+*.log
+*.log.*
+pip-log.txt
 
 # OS Files
 .DS_Store
