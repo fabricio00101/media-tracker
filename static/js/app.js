@@ -1809,10 +1809,10 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                 estado.className = "font-semibold " + meta.clase;
                 estado.textContent = meta.label; // textContent: seguro
                 const titulo = document.createElement("span");
-                titulo.className = "text-tech-secondary break-words";
+                titulo.className = "text-on-surface-variant break-words";
                 titulo.textContent = r.titulo || "(sin título)";
                 const detalle = document.createElement("span");
-                detalle.className = "text-tech-secondary";
+                detalle.className = "text-on-surface-variant";
                 detalle.textContent = r.detalle ? "— " + r.detalle : "";
                 li.appendChild(estado);
                 li.appendChild(titulo);

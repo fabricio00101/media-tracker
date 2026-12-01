@@ -158,6 +158,9 @@ def test_resultados_individuales_y_fallos_parciales(app_js):
     assert "No se reporta éxito total" in app_js or "fallos parciales" in app_js.lower()
     # seguro: textContent
     assert "textContent" in bloque
+    # Los resultados se muestran sobre el panel claro de selección múltiple.
+    assert 'titulo.className = "text-on-surface-variant break-words"' in bloque
+    assert 'detalle.className = "text-on-surface-variant"' in bloque
 
 
 def test_separacion_lotes_por_obra_temporada(app_js, rc_js):

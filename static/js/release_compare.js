@@ -53,6 +53,12 @@
   // Modos de vista soportados.
   var VIEW_MODES = { compacta: "compacta", detallada: "detallada" };
 
+  function neutralBadgeClasses(lightSurface) {
+    return lightSurface
+      ? "bg-surface-container-high text-on-surface border-outline-variant"
+      : "bg-tech-border/40 text-tech-text border-tech-secondary/60";
+  }
+
   // Colores del veredicto de calidad estimada (mismos tokens que app.js).
   var TECH_TIER_CLASSES = {
     remux: "bg-primary-fixed/20 text-on-primary-fixed border-primary-fixed-dim",
@@ -160,7 +166,7 @@
   }
 
   // Badge de resolución derivado del título (misma lógica que app.js).
-  function qualityBadge(title) {
+  function qualityBadge(title, lightSurface) {
     var text = String(title || "").toLowerCase();
     if (text.indexOf("remux") !== -1) {
       return { cls: "bg-primary-fixed/20 text-on-primary-fixed border-primary-fixed-dim", text: "REMUX" };
@@ -172,14 +178,14 @@
       return { cls: "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim", text: "1080p" };
     }
     if (text.indexOf("webrip") !== -1 || text.indexOf("web-dl") !== -1) {
-      return { cls: "bg-tech-border/40 text-tech-text border-tech-secondary/60", text: "WEB-DL" };
+      return { cls: neutralBadgeClasses(lightSurface), text: "WEB-DL" };
     }
-    return { cls: "bg-tech-border/40 text-tech-text border-tech-secondary/60", text: "BDRip / Estándar" };
+    return { cls: neutralBadgeClasses(lightSurface), text: "BDRip / Estándar" };
   }
 
-  function spanishBadge(idioma) {
+  function spanishBadge(idioma, lightSurface) {
     if (!idioma) return "";
-    var colorClass = "bg-tech-border/40 text-tech-text border-tech-secondary/60";
+    var colorClass = neutralBadgeClasses(lightSurface);
     if (idioma === "Latino" || idioma === "Castellano") {
       colorClass = "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim";
     }
@@ -285,7 +291,7 @@
 
   // Checkbox accesible de selección (solo para torrents aceptables/accesibles).
   // NO se usa onclick inline; eventos delegados + data-* escapados.
-  function seleccionCheckboxHTML(d, seleccion) {
+  function seleccionCheckboxHTML(d, seleccion, lightSurface) {
     if (!seleccion || !seleccion.activa) return "";
     if (!esSeleccionable(d)) return "";
     var key = dedupeKey(d);
@@ -297,7 +303,9 @@
     var temporada = d.season === null || d.season === undefined ? "" : String(d.season);
     var label = "Seleccionar " + (d.title || "release") + " para envío múltiple a Deluge";
     return (
-      '<label class="mt-select inline-flex items-center gap-1.5 text-[11px] text-tech-secondary cursor-pointer select-none">' +
+      '<label class="mt-select inline-flex items-center gap-1.5 text-[11px] ' +
+      (lightSurface ? "text-on-surface-variant" : "text-tech-secondary") +
+      ' cursor-pointer select-none">' +
       '<input type="checkbox" class="h-4 w-4 accent-primary" data-torrent-select ' +
       'data-dedupe-key="' + escapeHtml(key) + '"' +
       ' data-magnet="' + escapeHtml(d.magnet) + '"' +
@@ -405,18 +413,21 @@
     };
 
     var rows = items.map(function (d) {
-      var badge = qualityBadge(d.title);
+      var badge = qualityBadge(d.title, true);
       var hdrCell = d.hdr ? escapeHtml(d.hdr) : NOT_AVAILABLE;
       var audioCell = d.audio ? escapeHtml(d.audio) : NOT_AVAILABLE;
-      var idiomaCell = d.idioma ? spanishBadge(d.idioma) : NOT_AVAILABLE;
+      var idiomaCell = d.idioma ? spanishBadge(d.idioma, true) : NOT_AVAILABLE;
       var fuenteCell = d.fuente ? escapeHtml(d.fuente) : NOT_AVAILABLE;
       var videoCell = d.video ? escapeHtml(d.video) : NOT_AVAILABLE;
       var sizeCell = escapeHtml(formatSizeGB(d.size_gb));
       var seedersCell = d.seeders === null ? NOT_AVAILABLE : escapeHtml(String(d.seeders));
       var bppCell = escapeHtml(formatBpp(d));
-      if (d.bpp_note) bppCell += '<span class="block text-[10px] text-tech-secondary">' + escapeHtml(d.bpp_note) + "</span>";
+      if (d.bpp_note) bppCell += '<span class="block text-[10px] text-on-surface-variant">' + escapeHtml(d.bpp_note) + "</span>";
       var techCell = escapeHtml(formatTech(d));
-      var techClass = TECH_TIER_CLASSES[d.tier] || TECH_TIER_CLASSES.sin_datos;
+      var techClass =
+        d.tier && d.tier !== "sin_datos" && TECH_TIER_CLASSES[d.tier]
+          ? TECH_TIER_CLASSES[d.tier]
+          : neutralBadgeClasses(true);
       var trackerCell = d.tracker ? escapeHtml(d.tracker) : NOT_AVAILABLE;
 
       var extras = [];
@@ -425,17 +436,17 @@
       if (d.mbps !== null) extras.push(escapeHtml(String(d.mbps)) + " Mbps");
       if (d.is_full_season) extras.push("Temporada completa");
       var extrasHTML = extras.length
-        ? '<span class="block text-[10px] text-tech-secondary mt-1">' + extras.join(" · ") + "</span>"
+        ? '<span class="block text-[10px] text-on-surface-variant mt-1">' + extras.join(" · ") + "</span>"
         : "";
 
       return (
         "<tr>" +
-        '<th scope="row" class="px-2.5 py-2 align-top text-xs border-t border-tech-border text-left font-medium text-tech-text break-words min-w-[14rem]">' +
+        '<th scope="row" class="px-2.5 py-2 align-top text-xs border-t border-tech-border text-left font-medium text-on-surface break-words min-w-[14rem]">' +
         '<span class="inline-flex flex-wrap items-center gap-1.5 mb-1">' +
         '<span class="px-2 py-1 ' + badge.cls + ' flex-shrink-0 text-[10px] font-medium rounded border">' + escapeHtml(badge.text) + "</span>" +
         fullSeasonBadge(d) +
         "</span>" +
-        seleccionCheckboxHTML(d, seleccion) +
+        seleccionCheckboxHTML(d, seleccion, true) +
         '<span class="block mt-1">' + escapeHtml(d.title) + "</span>" +
         extrasHTML +
         "</th>" +
@@ -456,7 +467,7 @@
 
     return (
       '<div class="release-compare-wrap overflow-x-auto" role="region" aria-label="Comparación de releases del grupo" tabindex="0">' +
-      '<table class="release-compare w-full border-collapse text-tech-text bg-warm-white rounded-lg">' +
+      '<table class="release-compare w-full border-collapse text-on-surface bg-warm-white rounded-lg">' +
       '<caption class="text-left text-xs text-on-surface-variant mb-2">Comparación de releases' +
       (captionTitle ? " de " + escapeHtml(captionTitle) : "") +
       ". Los campos no entregados por el backend se marcan " + NOT_AVAILABLE + ". Las estimaciones técnicas no son mediciones del archivo.</caption>" +
