@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Colección — Media Tracker — Sala de Control</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFC174',
+        'on-primary': '#472A00',
+        'primary-container': '#F59E0B',
+        'on-primary-container': '#2A1700',
+        'secondary': '#4EDEA3',
+        'on-secondary': '#003824',
+        'secondary-container': '#00A572',
+        'on-secondary-container': '#002114',
+        'tertiary': '#8FD5FF',
+        'on-tertiary': '#00344A',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#10131A',
+        'on-background': '#E0E2EC',
+        'surface': '#10131A',
+        'surface-container-lowest': '#0B0E15',
+        'surface-container-low': '#141923',
+        'surface-container': '#1B2230',
+        'surface-container-high': '#222B3C',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#CBD5E1',
+        'outline': '#94A3B8',
+        'outline-variant': '#2A3244',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Workspace Rail -->
+    <aside class="w-64 shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between p-md">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-sm pt-xs">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">movie_filter</span>
+          </div>
+          <div>
+            <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Media Tracker</div>
+            <div class="font-label text-label-sm text-outline" data-design-text-token="label-sm">v2 · Release Console</div>
+          </div>
+        </div>
+
+        <nav class="flex flex-col gap-xs">
+          <a href="../concept-console/SalaDeControl.html" class="px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg flex items-center gap-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">search</span>
+            <span data-design-text-token="label-lg">Explorar &amp; Comparar</span>
+          </a>
+          <a href="#" class="px-md py-sm rounded bg-surface-container text-primary border border-outline-variant font-label text-label-lg flex items-center justify-between">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]">bookmarks</span>
+              <span data-design-text-token="label-lg">Mi Colección</span>
+            </span>
+            <span class="font-label text-label-sm px-xs py-xs rounded bg-surface-container-high text-on-surface tabular-nums" data-design-text-token="label-sm">1</span>
+          </a>
+          <a href="../sala-subtitulos/Subtitulos.html" class="px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg flex items-center gap-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">closed_caption</span>
+            <span data-design-text-token="label-lg">Subtítulos</span>
+          </a>
+          <a href="../sala-diagnostico/Diagnostico.html" class="px-md py-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-lg flex items-center gap-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">monitor_heart</span>
+            <span data-design-text-token="label-lg">Diagnóstico</span>
+          </a>
+        </nav>
+
+        <div class="flex flex-col gap-sm pt-md border-t border-outline-variant">
+          <div class="px-sm font-label text-label-sm uppercase text-outline" data-design-text-token="label-sm">Recientes</div>
+          <button type="button" class="px-sm py-xs rounded text-body-sm text-on-surface bg-surface-container text-left truncate">Crash (1996)</button>
+          <button type="button" class="px-sm py-xs rounded text-body-sm text-on-surface-variant hover:text-on-surface text-left truncate">Hannah y sus hermanas</button>
+        </div>
+      </div>
+
+      <div class="p-md rounded-md bg-surface-container-lowest border border-outline-variant flex flex-col gap-sm">
+        <div class="font-label text-label-sm uppercase text-outline" data-design-text-token="label-sm">Integraciones</div>
+        <div class="grid grid-cols-2 gap-xs font-label text-label-sm">
+          <div class="flex items-center gap-xs text-secondary"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Prowlarr</div>
+          <div class="flex items-center gap-xs text-secondary"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>TMDB</div>
+          <div class="flex items-center gap-xs text-secondary"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>OpenSubs</div>
+          <div class="flex items-center gap-xs text-secondary"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Deluge</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-xl flex flex-col gap-lg max-w-6xl w-full">
+      <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-md pb-md border-b border-outline-variant">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Mi Colección Guardada</h1>
+          <p class="mt-xs font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Películas y series guardadas localmente en este navegador para búsqueda rápida de releases.
+          </p>
+        </div>
+        <div class="font-label text-label-sm text-outline tabular-nums" data-design-text-token="label-sm">1 título guardado</div>
+      </header>
+
+      <!-- Local Backup Banner -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-lg p-lg flex flex-col md:flex-row md:items-center justify-between gap-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Copia de seguridad local</h2>
+          <p class="mt-xs font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Exportá o restaurá favoritos e historial en este navegador. El archivo no se envía al servidor.
+          </p>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-md py-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg inline-flex items-center gap-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Exportar JSON</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-md py-sm rounded bg-primary-container hover:bg-primary text-on-primary-container font-label text-label-lg inline-flex items-center gap-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+            <span data-design-text-token="label-lg">Importar JSON</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Saved Items Grid -->
+      <section class="grid grid-cols-1 gap-lg max-w-3xl">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-lg p-lg flex gap-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDp7JxWtnrjg31BhEdjasrcrBzAaggYUuKyWGs_WV-XRRR2XAAgTELatGCtT9eJZmnzqqHmbnE3-mNsJ-TxiPX3PvDmaC8mGUmOJW5JWxh9PlOC0_UR_9T1hGthb3soeLfUx14lVmycQjjDcvBR3Pv7sPLcrFRPr8z_GuQp0t56inewQ3mauSFYOo3llOGWtvxIlh7J7LGy8tdYXHtzxX8jhTrkUbIGYEGgbjAjmW1T309tDQh5" alt="Póster de Crash (1996)" class="w-24 h-36 object-cover rounded-md border border-outline-variant shrink-0">
+          <div class="flex-1 flex flex-col justify-between gap-md">
+            <div>
+              <header class="flex items-start justify-between gap-sm">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Crash</h3>
+                  <span class="font-label text-label-sm px-sm py-xs rounded bg-surface-container-high text-on-surface-variant tabular-nums" data-design-text-token="label-sm">1996</span>
+                </div>
+                <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Eliminar de la colección" class="p-xs rounded bg-surface-container-low hover:bg-error-container text-error border border-outline-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </header>
+              <p class="mt-sm font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Una noche, James Ballard estrella su coche contra el de Helen y ambos son ingresados en un hospital. Lo sorprendente es que inmediatamente después...
+              </p>
+            </div>
+            <footer class="pt-sm border-t border-outline-variant flex items-center justify-between gap-md">
+              <span class="font-label text-label-sm text-outline" data-design-text-token="label-sm">David Cronenberg · 100 min</span>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-md py-sm rounded bg-primary-container hover:bg-primary text-on-primary-container font-label text-label-lg inline-flex items-center gap-sm shrink-0 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg">Buscar Torrents</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
