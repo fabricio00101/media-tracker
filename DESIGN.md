@@ -1,135 +1,151 @@
 ---
-name: Media Tracker
-description: Cartelera local para descubrir obras y comparar sus releases.
+name: Media Tracker — Sala de Control (experimento)
+description: Consola local para buscar obras, comparar releases y gestionar acciones.
 colors:
-  marquee-yellow: "#f4d94c"
-  yellow-dim: "#dfc944"
-  yellow-bright: "#fff4a8"
-  paper-cream: "#fff9db"
-  paper-white: "#fffdf2"
-  paper-low: "#f9edaa"
-  paper-high: "#f4e69e"
-  paper-highest: "#eadb82"
-  ink-blue: "#142a56"
-  secondary-ink: "#3e5074"
-  outline-ink: "#715d1e"
-  rule-gold: "#b7a233"
-  primary-blue: "#203dc7"
-  primary-blue-deep: "#1d36bc"
-  inverse-blue: "#9fb3ff"
-  blue-paper: "#dce5ff"
-  blue-paper-dim: "#bdccff"
-  poster-coral: "#fa6f3b"
-  success-green: "#075e50"
-  success-deep: "#073c34"
-  success-paper: "#d3f0e2"
-  success-paper-dim: "#acdcca"
-  warning-rust: "#9c3d22"
-  warning-deep: "#7b2c19"
-  warning-paper: "#ffe2cc"
-  warning-paper-dim: "#ffd0ad"
-  warning-ink: "#63240f"
-  technical-blue: "#20315d"
-  technical-border: "#49629d"
-  technical-muted: "#d7d4be"
-  white: "#ffffff"
+  obsidian: "#10131a"
+  obsidian-deep: "#0b0e15"
+  panel: "#141923"
+  panel-elevated: "#1b2230"
+  panel-hover: "#222b3c"
+  panel-highest: "#2d3545"
+  amber: "#ffc174"
+  amber-strong: "#f59e0b"
+  amber-soft: "#fde68a"
+  amber-ink: "#472a00"
+  emerald: "#4edea3"
+  emerald-strong: "#00a572"
+  emerald-ink: "#003824"
+  sky: "#8fd5ff"
+  sky-ink: "#00344a"
+  error: "#ffb4ab"
+  error-container: "#93000a"
+  error-ink: "#690005"
+  snow: "#f1f5f9"
+  slate: "#cbd5e1"
+  slate-dim: "#94a3b8"
+  outline: "#2a3244"
+  scrim: "#03060c"
+  coral: "#ef4444"
 typography:
   display:
-    fontFamily: "Impact, Arial Narrow, sans-serif"
-    fontSize: "48px"
-    fontWeight: 900
-    lineHeight: 1.05
-    letterSpacing: "-0.04em"
-  headline:
-    fontFamily: "Impact, Arial Narrow, sans-serif"
-    fontSize: "32px"
-    fontWeight: 900
-    lineHeight: 1.1
-  headline-md:
-    fontFamily: "Impact, Arial Narrow, sans-serif"
-    fontSize: "24px"
-    fontWeight: 900
-    lineHeight: 1.2
-  headline-sm:
-    fontFamily: "Impact, Arial Narrow, sans-serif"
-    fontSize: "20px"
-    fontWeight: 900
-    lineHeight: 1.3
-  title:
-    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
-    fontSize: "22px"
+    fontFamily: "Space Grotesk, Segoe UI, sans-serif"
+    fontSize: "40px"
     fontWeight: 700
-    lineHeight: 1.3
-  body-sm:
-    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
-    fontSize: "0.9rem"
-    fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.1
+    letterSpacing: "-0.025em"
+  display-mobile:
+    fontFamily: "Space Grotesk, Segoe UI, sans-serif"
+    fontSize: "28px"
+    fontWeight: 700
+    lineHeight: 1.2
+  view-title:
+    fontFamily: "Space Grotesk, Segoe UI, sans-serif"
+    fontSize: "32px"
+    fontWeight: 700
+    lineHeight: 1.2
+  compact-title:
+    fontFamily: "Space Grotesk, Segoe UI, sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
+    lineHeight: 1.25
+  headline:
+    fontFamily: "Space Grotesk, Segoe UI, sans-serif"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "Inter, Segoe UI, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1.45
   body:
-    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
-    fontSize: "16px"
+    fontFamily: "Inter, Segoe UI, sans-serif"
+    fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.5
-  body-lg:
-    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
+  body-sm:
+    fontFamily: "Inter, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Inter, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.4
+  technical:
+    fontFamily: "JetBrains Mono, Consolas, monospace"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1.5
+  icon-search:
+    fontFamily: "Material Symbols Outlined, sans-serif"
+    fontSize: "22px"
+    fontWeight: 400
+    lineHeight: 1
+  icon-navigation:
+    fontFamily: "Material Symbols Outlined, sans-serif"
+    fontSize: "20px"
+    fontWeight: 400
+    lineHeight: 1
+  icon-action:
+    fontFamily: "Material Symbols Outlined, sans-serif"
     fontSize: "18px"
     fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
-    fontSize: "12px"
-    fontWeight: 700
-    lineHeight: 1.4
-    letterSpacing: "0.08em"
-  label-md:
-    fontFamily: "Trebuchet MS, Segoe UI, sans-serif"
-    fontSize: "14px"
-    fontWeight: 700
-    lineHeight: 1.4
-    letterSpacing: "0.02em"
-  icon:
-    fontFamily: "Material Symbols Outlined"
-    fontSize: "24px"
+    lineHeight: 1
+  icon-utility:
+    fontFamily: "Material Symbols Outlined, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1
 rounded:
-  sm: "2px"
-  md: "4px"
-  lg: "5px"
-  xl: "6px"
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  xl: "16px"
 spacing:
   xs: "4px"
   sm: "8px"
   md: "16px"
   lg: "24px"
-  xl: "40px"
+  xl: "32px"
+  2xl: "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.primary-blue}"
-    textColor: "{colors.paper-cream}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.amber-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    padding: "10px 16px"
+  button-success:
+    backgroundColor: "{colors.emerald-strong}"
+    textColor: "{colors.emerald-ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
     padding: "10px 16px"
   field-search:
-    backgroundColor: "{colors.paper-cream}"
-    textColor: "{colors.ink-blue}"
+    backgroundColor: "{colors.panel-elevated}"
+    textColor: "{colors.snow}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: "12px 16px"
   chip-active:
-    backgroundColor: "{colors.primary-blue}"
-    textColor: "{colors.paper-cream}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.amber-strong}"
+    textColor: "{colors.amber-ink}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.sm}"
     padding: "7px 11px"
   result-panel:
-    backgroundColor: "{colors.paper-cream}"
-    textColor: "{colors.ink-blue}"
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.snow}"
     typography: "{typography.body}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.md}"
     padding: "16px"
-  navigation-primary:
-    backgroundColor: "{colors.paper-cream}"
-    textColor: "{colors.ink-blue}"
-    typography: "{typography.body}"
+  workspace-navigation:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.slate}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
     padding: "12px 16px"
 ---
 
@@ -137,113 +153,102 @@ components:
 
 ## Overview
 
-**Creative North Star: "Cartelera viva"**
+**Creative North Star: “Sala de Control”**
 
-La interfaz toma la energía de una cartelera impresa: amarillo de gran superficie, titulares de impacto y azul tinta para leer y actuar. La ficha de una obra debe llevar la atención hacia sus resultados; la comparación técnica conserva precisión y jerarquía sin competir con el gesto cinematográfico.
+Esta rama explora una consola cinematográfica oscura para el uso local: navegación persistente, búsqueda directa y datos técnicos densos. El fondo obsidiana y las superficies escalonadas mantienen la lectura; el ámbar identifica acciones y selección, el verde disponibilidad favorable y el azul información secundaria.
 
-El lenguaje anterior de marfil editorial y serif de alto contraste queda reemplazado en esta implementación. Los pósters provienen de los datos reales disponibles; el bloque geométrico del prototipo era ilustrativo y no debe convertirse en arte de catálogo.
+Esta dirección es experimental y no reemplaza el compromiso visual de `PRODUCT.md` ni el diseño de `main`. Los mocks orientan la composición, no los datos ni las capacidades. Los pósters y metadatos visibles deben provenir de las integraciones reales; las puntuaciones conservan su carácter estimado.
 
 **Key Characteristics:**
-- Color de cartel a escala de página, equilibrado con paneles color papel.
-- Titulares condensados, textos funcionales en una sans humanista y controles de bordes firmes.
-- Los datos técnicos se presentan como hechos disponibles o estimaciones, nunca como mediciones inventadas.
+- Consola oscura con rail lateral persistente en escritorio y navegación inferior en pantallas estrechas.
+- Ámbar para acción/selección, verde para disponibilidad y azul para información técnica secundaria.
+- Space Grotesk en titulares, Inter para controles y lectura, JetBrains Mono solo para valores técnicos.
+- Superficies definidas por tono, bordes discretos y elevación sobria.
 
 ## Colors
 
-El amarillo identifica el campo visual principal; el azul tinta sostiene lectura y acción, mientras el coral marca énfasis puntual.
+La escena de uso es una sesión local de búsqueda y comparación en escritorio, con muchas métricas que requieren jerarquía clara; el fondo oscuro reduce el brillo de superficie sin ocultar estados ni controles.
 
 ### Primary
-- **Azul de marquesina**: color de acción para búsqueda, filtros activos y enlaces principales.
-- **Amarillo cartel**: fondo protagonista que distingue el espacio de trabajo.
-- **Coral de estreno**: acento breve para foco visible y énfasis, no para texto pequeño sobre amarillo.
+- **Ámbar claro (`#FFC174`)**: acción primaria, enlaces y foco visible; el texto utiliza tinta oscura.
+- **Ámbar intenso (`#F59E0B`)**: hover y contenedor de selección.
+- **Verde esmeralda (`#4EDEA3`)**: disponibilidad real y evaluación favorable.
+- **Azul cielo (`#8FD5FF`)**: metadatos técnicos secundarios.
 
-### Secondary
-- **Azul papel**: superficie de apoyo para encabezados de tabla y estados seleccionados.
-- **Verde señal**: comunica disponibilidad o evaluación favorable.
-- **Óxido de alerta**: identifica advertencias y evaluaciones desfavorables.
-
-### Neutral
-- **Papel crema**: campos, fichas y contenedores que descansan sobre el fondo amarillo.
-- **Azul tinta**: texto primario y superficies técnicas oscuras.
-- **Tinta secundaria**: descripciones y metadatos de segundo nivel.
-- **Regla dorada**: bordes que separan paneles sin crear cajas visualmente pesadas.
-
-**The Real-Artwork Rule.** Usar únicamente pósters reales proporcionados por las integraciones; no presentar placeholders o arte sintético como imagen de una obra.
+### Neutral and status
+- **Obsidiana (`#10131A`)**: fondo de trabajo.
+- **Panel (`#141923`)**, **panel elevado (`#1B2230`)** y **panel alto (`#222B3C`)**: superficies con profundidad tonal.
+- **Nieve (`#F1F5F9`)** y **pizarra (`#CBD5E1`)**: texto principal y secundario.
+- **Error (`#FFB4AB`)**: fallo; no usar el color como único indicador de estado.
 
 ## Typography
 
-**Display Font:** Impact (with Arial Narrow, sans-serif fallback)<br>
-**Body Font:** Trebuchet MS (with Segoe UI, sans-serif fallback)<br>
-**Label/Mono Font:** No separate mono family.
+**Display Font:** Space Grotesk (with Segoe UI, sans-serif fallback)<br>
+**Body Font:** Inter (with Segoe UI, sans-serif fallback)<br>
+**Technical Font:** JetBrains Mono (with Consolas, monospace fallback)
 
-**Character:** La display compacta evoca títulos de cartel; la tipografía de cuerpo mantiene los filtros y metadatos legibles en una interfaz operativa.
+Space Grotesk aporta carácter a los encabezados; Inter mantiene la lectura de controles; JetBrains Mono se reserva para números y medidas técnicas tabulares.
 
 ### Hierarchy
-- **Display** (900, clamp de 2rem a 3rem, line-height 1.05): titular principal y encabezados de alto impacto.
-- **Headline** (bold, hasta 3rem): nombre de la obra y secciones principales.
-- **Title** (bold, escala compacta): controles agrupados y encabezados de comparación.
-- **Body** (400, 1rem, line-height 1.5): descripción, instrucciones y datos.
-- **Label** (700, 0.75rem, letter-spacing 0.08em): etiquetas cortas y estados de filtro.
+- **Display** (40px, bold, line-height 1.1): encabezado de la vista.
+- **View title** (32px, bold; clamp to 24px): título de Diagnóstico.
+- **Compact title** (20px, bold): encabezado del espacio de trabajo en móvil.
+- **Headline** (24px, bold): nombre de obra o sección.
+- **Title** (15px, semibold): grupos y títulos de resultados.
+- **Body** (14px, line-height 1.5): descripciones e instrucciones.
+- **Label** (12–13px): controles, filtros y estados; evitar reducir el texto esencial.
+- **Technical** (12px, tabular): medidas, latencias, tamaños y puntuaciones.
+- **Iconografía** (Material Symbols Outlined, 16–22px): tamaños por función; no forman parte de la escala de texto.
 
 ## Layout
 
-La búsqueda encabeza el flujo; los filtros quedan cerca de ella, y los resultados conducen a la comparación de releases. El espacio de trabajo aprovecha el ancho disponible y se adapta mediante las reglas responsive ya presentes en Tailwind. Las tablas de comparación mantienen su región desplazable en pantallas estrechas para no ocultar columnas técnicas.
+En escritorio, un rail sticky de 16rem reúne marca y destinos existentes. El área de trabajo mantiene título compacto, búsqueda, filtros y resultados en ese orden. En móvil, el rail se convierte en navegación inferior de tres accesos reales; el contenido deja espacio para ella. Colección y subtítulos continúan en sus diálogos actuales, mientras Diagnóstico conserva su ruta independiente.
+
+Los grupos de obras aprovechan el póster real en una columna lateral cuando hay ancho suficiente. La comparación conserva campos, estados y desplazamiento necesarios para leer releases; no se ocultan filtros avanzados, selección múltiple, exportación ni paginación.
 
 ## Elevation & Depth
 
-La profundidad es principalmente tonal. Sombras pequeñas, desplazadas y azul tinta dan materialidad de impresión a controles, pósters y paneles destacados; no se usan halos luminosos.
+La jerarquía se construye principalmente con tres tonos de superficie y bordes de bajo contraste. Los controles pueden elevarse con una sombra corta y difusa; los paneles no deben convertirse en tarjetas anidadas ni usar halos.
 
 ### Shadow Vocabulary
-- **Control elevado** (`3px 3px 0 rgba(20, 42, 86, 0.14)`): botones en reposo.
-- **Póster** (`5px 5px 0 rgba(20, 42, 86, 0.14)`): arte real en los resultados.
-- **Panel principal** (`7px 7px 0 rgba(20, 42, 86, 0.14)`): superficies aisladas como el acceso.
-
-**The Printed-Edge Rule.** La sombra debe tener desplazamiento; evitar el resplandor sin desplazamiento.
+- **Control** (`0 2px 7px rgba(0, 0, 0, 0.22)`): separación inmediata.
+- **Póster** (`0 8px 18px rgba(0, 0, 0, 0.30)`): arte real en resultados.
+- **Panel** (`0 12px 32px rgba(0, 0, 0, 0.28)`): diálogo o superficie elevada.
+- **Scrim** (`#03060C` al 78%): diálogo modal sobre el espacio de trabajo.
 
 ## Shapes
 
-Las formas son cuadradas y compactas: controles de 4px y superficies de hasta 5px de radio. Bordes dorados o azules definen el límite; los filtros no seleccionados no usan la silueta de píldora.
+Los controles usan radios de 6–8px; paneles y diálogos, 12–16px. El borde azul grisáceo define límites sin competir con la información. Los filtros activos tienen relleno ámbar y los inactivos permanecen como controles de superficie.
 
 ## Components
 
-### Buttons
-- **Shape:** esquinas firmes (4px).
-- **Primary:** azul de marquesina con texto color papel; padding compacto y peso alto.
-- **Hover / Focus:** leve elevación al pasar el puntero; anillo coral de 3px al navegar con teclado.
-- **Secondary:** superficie papel con borde; reservar relleno azul para la acción principal o el estado activo.
+### Buttons and filters
+- **Primary:** ámbar con texto oscuro; hover en ámbar intenso.
+- **Action success:** verde esmeralda para disponibilidad/resultado, sin asignarle semántica que el backend no confirme.
+- **Secondary:** superficie elevada y borde discreto.
+- **Filter:** estados activos e inactivos diferenciados por relleno, borde y `aria-pressed`.
+- **Focus:** anillo ámbar visible con separación suficiente; respetar teclado y `prefers-reduced-motion`.
 
-### Chips
-- **Style:** filtros sin seleccionar en papel, con borde dorado; texto azul tinta.
-- **State:** el filtro activo usa azul de marquesina y texto color papel; mantener visible la diferencia de estado.
-
-### Cards / Containers
-- **Corner Style:** bordes casi rectos (4–5px).
-- **Background:** panel color papel sobre el campo amarillo.
-- **Shadow Strategy:** elevación desplazada, nunca un halo.
-- **Border:** regla dorada de 1–2px según énfasis.
-- **Internal Padding:** escala de 8–24px, según densidad y viewport.
-
-### Inputs / Fields
-- **Style:** papel crema, borde dorado firme (2px), esquinas de 4px.
-- **Focus:** anillo coral visible y separado del borde.
-- **Error / Disabled:** conservar el tratamiento semántico y no depender solo del color.
+### Cards and data
+- **Result group:** superficie de panel, póster auténtico, resumen y área de releases expandible.
+- **Technical values:** tipografía tabular/mono solo donde mejora la comparación; conservar campos ausentes y notas de estimación.
+- **Diagnostics:** tabla legible con estados textuales y desplazamiento horizontal en móvil.
 
 ### Navigation
-- **Style:** acciones en azul, navegación secundaria en azul tinta; foco visible y controles adaptados a los anchos estrechos.
-
-### Release Comparison
-La tabla mantiene contraste propio y scroll horizontal cuando la densidad de columnas lo requiere. No convertir valores técnicos faltantes en estimaciones ni quitar el contexto que distingue una estimación de una medición.
+- **Desktop:** rail sticky al borde izquierdo con búsqueda, colección y diagnóstico.
+- **Mobile:** rail convertido en barra inferior con los mismos destinos/acciones reales.
+- Los subtítulos se abren desde una obra/release que aporta contexto; no se presenta una página ficticia de subtítulos.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar amarillo como campo principal y paneles color papel para separar contenido operativo.
-- **Do** reservar coral para acentos breves y estados de foco.
-- **Do** mantener los datos técnicos legibles y conservar el texto que explica sus límites.
-- **Do** respetar el comportamiento responsive y los estados de foco, carga, error y desactivación.
+- Mantener visible la búsqueda, los filtros y el control sobre cada envío a Deluge.
+- Usar estados y datos reales, distinguiendo valores ausentes de estimaciones.
+- Conservar rutas, formularios, diálogos, IDs y atributos que conectan el HTML con JavaScript.
+- Verificar contraste, foco, carga, error, desactivación y composición responsive.
 
 ### Don't:
-- **Don't** volver al sistema marfil/bordó/serif en pantallas de la app cubiertas por esta dirección.
-- **Don't** usar imágenes geométricas de muestra como pósters reales.
-- **Don't** extender el amarillo a superficies de texto pequeñas si reduce el contraste.
-- **Don't** presentar una evaluación técnica estimada como medición del archivo.
+- Copiar conteos, integraciones disponibles, releases, pósters o acciones de demostración desde los HTML de Stitch.
+- Reemplazar los flujos reales de colección o subtítulos por rutas inventadas.
+- Cargar Tailwind CDN adicional o copiar los manejadores inline de las maquetas.
+- Usar JetBrains Mono como decoración ni hacer del verde una señal de éxito sin respaldo del estado real.
