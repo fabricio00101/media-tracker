@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T13:13:00Z",
+  "title": "Design System: Media Tracker",
+  "extensions": {
+    "colorMeta": {
+      "marquee-yellow": {
+        "role": "primary",
+        "displayName": "Amarillo cartel",
+        "canonical": "#f4d94c",
+        "tonalRamp": ["#4a3c07", "#6c570b", "#a38a1a", "#c8aa30", "#dfc944", "#f4d94c", "#fff4a8", "#fff9db"]
+      },
+      "primary-blue": {
+        "role": "primary",
+        "displayName": "Azul de marquesina",
+        "canonical": "#203dc7",
+        "tonalRamp": ["#101d72", "#16268f", "#1b30ab", "#203dc7", "#5068d6", "#8799e8", "#bdccff", "#dce5ff"]
+      },
+      "paper-cream": {
+        "role": "neutral",
+        "displayName": "Papel crema",
+        "canonical": "#fff9db",
+        "tonalRamp": ["#6d6539", "#8c8145", "#b2a25d", "#d0bf74", "#eadb82", "#f4e69e", "#fff4a8", "#fff9db"]
+      },
+      "ink-blue": {
+        "role": "neutral",
+        "displayName": "Azul tinta",
+        "canonical": "#142a56",
+        "tonalRamp": ["#0b1630", "#142a56", "#1e3970", "#3e5074", "#49629d", "#8794b7", "#bdc4d2", "#dce5ff"]
+      },
+      "poster-coral": {
+        "role": "secondary",
+        "displayName": "Coral de estreno",
+        "canonical": "#fa6f3b",
+        "tonalRamp": ["#4c1b0e", "#6e2816", "#9c3d22", "#c84f2d", "#e45d35", "#fa6f3b", "#ffb290", "#ffe2cc"]
+      },
+      "success-green": {
+        "role": "tertiary",
+        "displayName": "Verde señal",
+        "canonical": "#075e50",
+        "tonalRamp": ["#073c34", "#075e50", "#187b6c", "#399788", "#69b3a5", "#acdcca", "#d3f0e2", "#effaf4"]
+      },
+      "warning-rust": {
+        "role": "secondary",
+        "displayName": "Óxido de alerta",
+        "canonical": "#9c3d22",
+        "tonalRamp": ["#4c1b0e", "#6e2816", "#9c3d22", "#c84f2d", "#e45d35", "#fa6f3b", "#ffb290", "#ffe2cc"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Impact",
+        "purpose": "Titulares de cartel y encabezados principales."
+      },
+      "body": {
+        "displayName": "Trebuchet MS",
+        "purpose": "Búsqueda, instrucciones y datos operativos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "control",
+        "value": "3px 3px 0 rgba(20, 42, 86, 0.14)",
+        "purpose": "Sombra de impresión para controles primarios."
+      },
+      {
+        "name": "poster",
+        "value": "5px 5px 0 rgba(20, 42, 86, 0.14)",
+        "purpose": "Separación de arte real de cartelera."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-lift",
+        "value": "120ms ease-out",
+        "purpose": "Elevación breve al pasar el puntero; se elimina con prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "diagnostic-small",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción primaria azul con borde impreso y respuesta breve al hover.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">BUSCAR</button>",
+      "css": ".ds-button-primary { background: #203dc7; color: #fff9db; border: 0; border-radius: 4px; padding: 10px 16px; font: 700 1rem/1.4 'Trebuchet MS', 'Segoe UI', sans-serif; box-shadow: 3px 3px 0 rgba(20,42,86,.14); transition: transform 120ms ease-out, box-shadow 120ms ease-out; cursor: pointer; } .ds-button-primary:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 rgba(20,42,86,.18); } .ds-button-primary:active { transform: translate(1px,1px); box-shadow: none; } .ds-button-primary:focus-visible { outline: 3px solid #fff9db; outline-offset: 2px; box-shadow: 0 0 0 6px #142a56; } @media (prefers-reduced-motion: reduce) { .ds-button-primary { transition: none; } }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field-search",
+      "description": "Campo crema para buscar obras sin competir con el titular.",
+      "html": "<input class=\"ds-search-field\" type=\"search\" aria-label=\"Buscar por título\" placeholder=\"Buscar por título, director o palabras clave…\">",
+      "css": ".ds-search-field { width: 100%; background: #fff9db; color: #142a56; border: 2px solid #b7a233; border-radius: 4px; padding: 12px 16px; font: 400 1rem/1.5 'Trebuchet MS', 'Segoe UI', sans-serif; } .ds-search-field::placeholder { color: #3e5074; opacity: 1; } .ds-search-field:focus-visible { outline: 3px solid #203dc7; outline-offset: 2px; }"
+    },
+    {
+      "name": "Active Filter",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Filtro cuadrado que mantiene el estado seleccionado evidente.",
+      "html": "<button class=\"ds-filter-active\" type=\"button\" aria-pressed=\"true\">1080p</button>",
+      "css": ".ds-filter-active { background: #203dc7; color: #fff9db; border: 2px solid #203dc7; border-radius: 4px; padding: 7px 11px; font: 700 .75rem/1.4 'Trebuchet MS', 'Segoe UI', sans-serif; cursor: pointer; } .ds-filter-active:hover { background: #1d36bc; } .ds-filter-active:focus-visible { outline: 3px solid #fff9db; outline-offset: 2px; box-shadow: 0 0 0 6px #142a56; }"
+    },
+    {
+      "name": "Result Panel",
+      "kind": "card",
+      "refersTo": "result-panel",
+      "description": "Ficha color papel que conecta arte real, datos de obra y releases.",
+      "html": "<article class=\"ds-result-panel\"><h2>Nombre de la obra</h2><p>Metadatos y descripción disponibles.</p></article>",
+      "css": ".ds-result-panel { background: #fff9db; color: #142a56; border: 2px solid #b7a233; border-radius: 5px; padding: 16px; box-shadow: 5px 5px 0 rgba(20,42,86,.14); } .ds-result-panel h2 { margin: 0; font: 900 1.5rem/1.1 Impact, 'Arial Narrow', sans-serif; letter-spacing: -.04em; } .ds-result-panel p { color: #3e5074; font: 400 1rem/1.5 'Trebuchet MS', 'Segoe UI', sans-serif; }"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-primary",
+      "description": "Navegación funcional con texto azul tinta y acción principal contrastada.",
+      "html": "<nav class=\"ds-navigation\" aria-label=\"Navegación principal\"><a href=\"#search\">Buscar</a><a href=\"#collection\">Mi colección</a></nav>",
+      "css": ".ds-navigation { display: flex; align-items: center; gap: 16px; background: #fff9db; border-bottom: 2px solid #b7a233; padding: 12px 16px; font: 700 .875rem/1.4 'Trebuchet MS', 'Segoe UI', sans-serif; } .ds-navigation a { color: #142a56; text-decoration-thickness: 2px; text-underline-offset: 3px; } .ds-navigation a:hover { color: #203dc7; } .ds-navigation a:focus-visible { outline: 3px solid #203dc7; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Cartelera viva",
+    "overview": "La interfaz toma la energía de una cartelera impresa: amarillo de gran superficie, titulares de impacto y azul tinta para leer y actuar. La ficha de una obra debe llevar la atención hacia sus resultados; la comparación técnica conserva precisión y jerarquía sin competir con el gesto cinematográfico.",
+    "keyCharacteristics": [
+      "Color de cartel a escala de página, equilibrado con paneles color papel.",
+      "Titulares condensados, textos funcionales en una sans humanista y controles de bordes firmes.",
+      "Los datos técnicos se presentan como hechos disponibles o estimaciones, nunca como mediciones inventadas."
+    ],
+    "rules": [
+      {
+        "name": "The Real-Artwork Rule",
+        "body": "Usar únicamente pósters reales proporcionados por las integraciones; no presentar placeholders o arte sintético como imagen de una obra.",
+        "section": "colors"
+      },
+      {
+        "name": "The Printed-Edge Rule",
+        "body": "La sombra debe tener desplazamiento; evitar el resplandor sin desplazamiento.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar amarillo como campo principal y paneles color papel para separar contenido operativo.",
+      "Do reservar coral para acentos breves y estados de foco.",
+      "Do mantener los datos técnicos legibles y conservar el texto que explica sus límites.",
+      "Do respetar el comportamiento responsive y los estados de foco, carga, error y desactivación."
+    ],
+    "donts": [
+      "Don't volver al sistema marfil/bordó/serif en pantallas de la app cubiertas por esta dirección.",
+      "Don't usar imágenes geométricas de muestra como pósters reales.",
+      "Don't extender el amarillo a superficies de texto pequeñas si reduce el contraste.",
+      "Don't presentar una evaluación técnica estimada como medición del archivo."
+    ]
+  }
+}
