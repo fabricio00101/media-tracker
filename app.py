@@ -36,17 +36,17 @@ app.config["SESSION_COOKIE_SECURE"] = config.SESSION_COOKIE_SECURE
 
 
 # CSP afinada a los orígenes que la app usa realmente (verificados en
-# index.html y error.html): Tailwind CDN, Google Fonts, Font Awesome (cdnjs,
-# solo error.html) y pósters de TMDB. El Play CDN de Tailwind inyecta <style>
-# en el DOM (por eso style-src lleva 'unsafe-inline') y compila en el
-# navegador (se permite 'unsafe-eval' para no depender de ese detalle).
+# index.html, auth.html, diagnostico.html y error.html): Tailwind CDN,
+# Google Fonts (Material Symbols) y pósters de TMDB. El Play CDN de Tailwind
+# inyecta <style> en el DOM (por eso style-src lleva 'unsafe-inline') y compila
+# en el navegador (se permite 'unsafe-eval' para no depender de ese detalle).
 CSP_TEMPLATE = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-eval' 'nonce-{nonce}' https://cdn.tailwindcss.com; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
-    "https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; "
+    "https://cdn.tailwindcss.com; "
     "img-src 'self' data: https://image.tmdb.org; "
-    "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
+    "font-src 'self' https://fonts.gstatic.com; "
     "connect-src 'self'; object-src 'none'; base-uri 'self'; "
     "form-action 'self'; frame-ancestors 'self'"
 )
