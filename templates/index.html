@@ -19,6 +19,12 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tokens y reglas base compartidas («Cartelera viva») -->
+    <link rel="stylesheet" href="/static/css/theme.css" />
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config" nonce="{{ csp_nonce }}">
@@ -27,72 +33,67 @@
         theme: {
           extend: {
             colors: {
-              // Paleta de cartelera: amarillo, azul tinta y coral.
-              surface: "#f4d94c",
-              "surface-dim": "#dfc944",
-              "surface-bright": "#fff4a8",
-              "surface-container-lowest": "#fffdf2",
-              "surface-container-low": "#fff9db",
-              "surface-container": "#f9edaa",
-              "surface-container-high": "#f4e69e",
-              "surface-container-highest": "#eadb82",
-              "on-surface": "#142a56",
-              "on-surface-variant": "#3e5074",
-              "inverse-surface": "#142a56",
-              "inverse-on-surface": "#fff9db",
-              outline: "#715d1e",
-              "outline-variant": "#b7a233",
-              "surface-tint": "#203dc7",
-              primary: "#203dc7",
-              "on-primary": "#fff9db",
-              "primary-container": "#1d36bc",
-              "on-primary-container": "#fff9db",
-              "inverse-primary": "#9fb3ff",
-              secondary: "#3e5074",
-              "on-secondary": "#fff9db",
-              "secondary-container": "#dce5ff",
-              "on-secondary-container": "#142a56",
-              tertiary: "#075e50",
-              "on-tertiary": "#ffffff",
-              "tertiary-container": "#d3f0e2",
-              "on-tertiary-container": "#073c34",
-              error: "#9c3d22",
-              "on-error": "#fff9db",
-              "error-container": "#ffe2cc",
-              "on-error-container": "#7b2c19",
-              "primary-fixed": "#dce5ff",
-              "primary-fixed-dim": "#bdccff",
-              "on-primary-fixed": "#142a56",
-              "on-primary-fixed-variant": "#203dc7",
-              "secondary-fixed": "#ffe2cc",
-              "secondary-fixed-dim": "#ffd0ad",
-              "on-secondary-fixed": "#142a56",
-              "on-secondary-fixed-variant": "#63240f",
-              "tertiary-fixed": "#d3f0e2",
-              "tertiary-fixed-dim": "#acdcca",
-              "on-tertiary-fixed": "#073c34",
-              "on-tertiary-fixed-variant": "#075e50",
-              background: "#f4d94c",
-              "on-background": "#142a56",
-              "surface-variant": "#eadb82",
-              "warm-white": "#fff9db",
-              charcoal: "#142a56",
-              "warm-gray": "#3e5074",
-              "deep-bordeaux": "#203dc7",
-              "poster-coral": "#fa6f3b",
-              "border-beige": "#b7a233",
-              "tech-dark": "#142a56",
-              "tech-surface": "#20315d",
-              "tech-border": "#49629d",
-              "tech-text": "#fff9db",
-              "tech-secondary": "#d7d4be",
+              // Paleta de cartelera sincronizada con static/css/theme.css (--mt-*).
+              surface: "rgb(var(--mt-surface-rgb) / <alpha-value>)",
+              "surface-dim": "rgb(var(--mt-surface-dim-rgb) / <alpha-value>)",
+              "surface-bright": "rgb(var(--mt-surface-bright-rgb) / <alpha-value>)",
+              "surface-container-lowest": "rgb(var(--mt-surface-container-lowest-rgb) / <alpha-value>)",
+              "surface-container-low": "rgb(var(--mt-surface-container-low-rgb) / <alpha-value>)",
+              "surface-container": "rgb(var(--mt-surface-container-rgb) / <alpha-value>)",
+              "surface-container-high": "rgb(var(--mt-surface-container-high-rgb) / <alpha-value>)",
+              "surface-container-highest": "rgb(var(--mt-surface-container-highest-rgb) / <alpha-value>)",
+              "on-surface": "rgb(var(--mt-on-surface-rgb) / <alpha-value>)",
+              "on-surface-variant": "rgb(var(--mt-on-surface-variant-rgb) / <alpha-value>)",
+              "inverse-surface": "rgb(var(--mt-on-surface-rgb) / <alpha-value>)",
+              "inverse-on-surface": "rgb(var(--mt-surface-container-low-rgb) / <alpha-value>)",
+              outline: "rgb(var(--mt-outline-rgb) / <alpha-value>)",
+              "outline-variant": "rgb(var(--mt-outline-variant-rgb) / <alpha-value>)",
+              "surface-tint": "rgb(var(--mt-primary-rgb) / <alpha-value>)",
+              primary: "rgb(var(--mt-primary-rgb) / <alpha-value>)",
+              "on-primary": "rgb(var(--mt-on-primary-rgb) / <alpha-value>)",
+              "primary-container": "rgb(var(--mt-primary-container-rgb) / <alpha-value>)",
+              "on-primary-container": "rgb(var(--mt-on-primary-container-rgb) / <alpha-value>)",
+              "inverse-primary": "rgb(var(--mt-inverse-primary-rgb) / <alpha-value>)",
+              secondary: "rgb(var(--mt-secondary-rgb) / <alpha-value>)",
+              "on-secondary": "rgb(var(--mt-on-secondary-rgb) / <alpha-value>)",
+              "secondary-container": "rgb(var(--mt-secondary-container-rgb) / <alpha-value>)",
+              "on-secondary-container": "rgb(var(--mt-on-secondary-container-rgb) / <alpha-value>)",
+              tertiary: "rgb(var(--mt-tertiary-rgb) / <alpha-value>)",
+              "on-tertiary": "rgb(var(--mt-on-tertiary-rgb) / <alpha-value>)",
+              "tertiary-container": "rgb(var(--mt-tertiary-container-rgb) / <alpha-value>)",
+              "on-tertiary-container": "rgb(var(--mt-on-tertiary-container-rgb) / <alpha-value>)",
+              error: "rgb(var(--mt-error-rgb) / <alpha-value>)",
+              "on-error": "rgb(var(--mt-on-error-rgb) / <alpha-value>)",
+              "error-container": "rgb(var(--mt-error-container-rgb) / <alpha-value>)",
+              "on-error-container": "rgb(var(--mt-on-error-container-rgb) / <alpha-value>)",
+              "primary-fixed": "rgb(var(--mt-primary-fixed-rgb) / <alpha-value>)",
+              "primary-fixed-dim": "rgb(var(--mt-primary-fixed-dim-rgb) / <alpha-value>)",
+              "on-primary-fixed": "rgb(var(--mt-on-primary-fixed-rgb) / <alpha-value>)",
+              "on-primary-fixed-variant": "rgb(var(--mt-on-primary-fixed-variant-rgb) / <alpha-value>)",
+              "secondary-fixed": "rgb(var(--mt-secondary-fixed-rgb) / <alpha-value>)",
+              "secondary-fixed-dim": "rgb(var(--mt-secondary-fixed-dim-rgb) / <alpha-value>)",
+              "on-secondary-fixed": "rgb(var(--mt-on-secondary-fixed-rgb) / <alpha-value>)",
+              "on-secondary-fixed-variant": "rgb(var(--mt-on-secondary-fixed-variant-rgb) / <alpha-value>)",
+              "tertiary-fixed": "rgb(var(--mt-tertiary-fixed-rgb) / <alpha-value>)",
+              "tertiary-fixed-dim": "rgb(var(--mt-tertiary-fixed-dim-rgb) / <alpha-value>)",
+              "on-tertiary-fixed": "rgb(var(--mt-on-tertiary-fixed-rgb) / <alpha-value>)",
+              "on-tertiary-fixed-variant": "rgb(var(--mt-on-tertiary-fixed-variant-rgb) / <alpha-value>)",
+              background: "rgb(var(--mt-surface-rgb) / <alpha-value>)",
+              "on-background": "rgb(var(--mt-on-surface-rgb) / <alpha-value>)",
+              "surface-variant": "rgb(var(--mt-surface-container-highest-rgb) / <alpha-value>)",
+              "poster-coral": "rgb(var(--mt-poster-coral-rgb) / <alpha-value>)",
+              "tech-dark": "rgb(var(--mt-tech-dark-rgb) / <alpha-value>)",
+              "tech-surface": "rgb(var(--mt-tech-surface-rgb) / <alpha-value>)",
+              "tech-border": "rgb(var(--mt-tech-border-rgb) / <alpha-value>)",
+              "tech-text": "rgb(var(--mt-tech-text-rgb) / <alpha-value>)",
+              "tech-secondary": "rgb(var(--mt-tech-secondary-rgb) / <alpha-value>)",
             },
             fontFamily: {
-              serif: ["Impact", "Arial Narrow", "sans-serif"],
-              sans: ["Trebuchet MS", "Segoe UI", "sans-serif"],
-              headline: ["Impact", "Arial Narrow", "sans-serif"],
-              body: ["Trebuchet MS", "Segoe UI", "sans-serif"],
-              label: ["Trebuchet MS", "Segoe UI", "sans-serif"],
+              sans: ["var(--mt-font-body)"],
+              headline: ["var(--mt-font-display)"],
+              body: ["var(--mt-font-body)"],
+              label: ["var(--mt-font-body)"],
+              mono: ["var(--mt-font-mono)"],
             },
             fontSize: {
               // Titulares compactos y contundentes, como una cartelera impresa.
@@ -107,12 +108,18 @@
               "label-sm": ["0.75rem", { lineHeight: "1.4", letterSpacing: "0.08em" }],
             },
             borderRadius: {
-              sm: "0.125rem",
-              DEFAULT: "0.25rem",
-              md: "0.3125rem",
-              lg: "0.3125rem",
-              xl: "0.375rem",
+              sm: "var(--mt-radius-sm)",
+              DEFAULT: "var(--mt-radius-md)",
+              md: "var(--mt-radius-lg)",
+              lg: "var(--mt-radius-lg)",
+              xl: "var(--mt-radius-xl)",
               full: "9999px",
+            },
+            boxShadow: {
+              control: "var(--mt-shadow-control)",
+              "control-hover": "var(--mt-shadow-control-hover)",
+              poster: "var(--mt-shadow-poster)",
+              panel: "var(--mt-shadow-panel)",
             },
             spacing: {
               "space-xs": "4px",
@@ -128,93 +135,29 @@
       };
     </script>
     <style data-purpose="custom-theme">
-      body {
-        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-        background-color: #f4d94c;
-        color: #142a56;
-      }
-      .font-serif {
-        font-family: Impact, "Arial Narrow", sans-serif;
-      }
       .font-sans {
-        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-      }
-      h1,
-      h2 {
-        font-family: Impact, "Arial Narrow", sans-serif;
-        letter-spacing: -0.04em;
-        text-transform: uppercase;
-      }
-      button,
-      input,
-      select,
-      textarea {
-        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-      }
-      button {
-        border-radius: 4px;
-        box-shadow: 3px 3px 0 rgba(20, 42, 86, 0.14);
-        transition: transform 120ms ease-out, box-shadow 120ms ease-out;
-      }
-      button:hover:not(:disabled) {
-        transform: translate(-1px, -1px);
-        box-shadow: 4px 4px 0 rgba(20, 42, 86, 0.18);
-      }
-      button:disabled {
-        box-shadow: none;
-        cursor: not-allowed;
-        filter: saturate(0.55);
-      }
-      input,
-      select,
-      textarea {
-        border-color: #b7a233;
-        background-color: #fff9db;
-        color: #142a56;
-      }
-      input::placeholder,
-      textarea::placeholder {
-        color: #3e5074;
-        opacity: 1;
-      }
-      :focus-visible {
-        outline: 3px solid #203dc7;
-        outline-offset: 2px;
-      }
-      button.bg-primary:focus-visible,
-      button.action-button:focus-visible,
-      button.filter-btn.active:focus-visible,
-      button.view-mode-btn.active:focus-visible {
-        outline: 3px solid #fff9db;
-        box-shadow: 0 0 0 6px #142a56;
+        font-family: var(--mt-font-body);
       }
       img[src*="image.tmdb.org"] {
-        border: 2px solid #b7a233;
-        box-shadow: 5px 5px 0 rgba(20, 42, 86, 0.14);
-      }
-      table thead th {
-        background-color: #dce5ff;
-        color: #142a56;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        button { transition: none; }
+        border: 2px solid var(--mt-outline-variant);
+        box-shadow: var(--mt-shadow-poster);
       }
       /* Mantiene el desplazamiento funcional con la paleta de cartelera. */
       ::-webkit-scrollbar {
         width: 8px;
       }
       ::-webkit-scrollbar-track {
-        background: #fff9db;
+        background: var(--mt-surface-container-low);
       }
       ::-webkit-scrollbar-thumb {
-        background: #b7a233;
-        border-radius: 4px;
+        background: var(--mt-outline-variant);
+        border-radius: var(--mt-radius-md);
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #203dc7;
+        background: var(--mt-primary);
       }
       .loader {
-        border-top-color: #203dc7;
+        border-top-color: var(--mt-primary);
         -webkit-animation: spinner 1.5s linear infinite;
         animation: spinner 1.5s linear infinite;
       }
@@ -232,98 +175,110 @@
       /* Estado de los filtros de calidad: la clase .active define el estilo,
          así el JS solo alterna una clase y no reescribe utilidades de Tailwind. */
       .filter-btn {
-        border: 2px solid #b7a233;
-        border-radius: 4px;
-        background-color: #fff9db;
-        color: #142a56;
+        border: 2px solid var(--mt-outline-variant);
+        border-radius: var(--mt-radius-md);
+        background-color: var(--mt-surface-container-low);
+        color: var(--mt-on-surface);
       }
       .filter-btn:hover {
-        color: #203dc7;
-        background-color: #fff4a8;
+        color: var(--mt-primary);
+        background-color: var(--mt-surface-bright);
       }
       .filter-btn.active {
-        border-color: #203dc7;
-        background-color: #203dc7;
-        color: #fff9db;
+        border-color: var(--mt-primary);
+        background-color: var(--mt-primary);
+        color: var(--mt-on-primary);
       }
       .filter-btn.active:hover {
-        background-color: #1d36bc;
+        background-color: var(--mt-primary-container);
       }
       /* Fase 2: controles de vista compacta/detallada (no son filtros de calidad) */
       .view-mode-btn {
-        border: 2px solid #b7a233;
-        border-radius: 4px;
-        background-color: #fff9db;
-        color: #142a56;
+        border: 2px solid var(--mt-outline-variant);
+        border-radius: var(--mt-radius-md);
+        background-color: var(--mt-surface-container-low);
+        color: var(--mt-on-surface);
       }
-      .view-mode-btn:hover { color: #203dc7; background-color: #fff4a8; }
-      .view-mode-btn.active { border-color: #203dc7; background-color: #203dc7; color: #fff9db; }
-      .view-mode-btn.active:hover { background-color: #1d36bc; }
-      /* Accesibilidad: foco visible en controles interactivos */
-      .filter-btn:focus-visible,
-      .view-mode-btn:focus-visible {
-        outline: 3px solid #fa6f3b;
-        outline-offset: 2px;
+      .view-mode-btn:hover {
+        color: var(--mt-primary);
+        background-color: var(--mt-surface-bright);
+      }
+      .view-mode-btn.active {
+        border-color: var(--mt-primary);
+        background-color: var(--mt-primary);
+        color: var(--mt-on-primary);
+      }
+      .view-mode-btn.active:hover {
+        background-color: var(--mt-primary-container);
       }
     </style>
   </head>
   <!--
-    THESIS: Make finding and comparing a release feel like choosing a film from a live poster board, not browsing a neutral database.
-    OWN-WORLD: Warm marquee yellow, ink-blue type and controls, coral highlights, cream paper panels, square print-like edges and real artwork only.
-    STORY: Identify a work, scan real results, compare their technical facts, then choose a download action.
-    FIRST VIEWPORT: A bold title and search lead; category/quality filters sit next; the first real artwork and release comparison follow immediately.
-    FORM: “Cartelera viva,” the user's selected option 02; preserves the existing task flow. The approved mockup supplies the visual staging; no concept seed was used because the direction was pinned.
+    THESIS: Make release discovery and comparison feel like operating a focused cinema release console, not browsing a generic catalog.
+    OWN-WORLD: Obsidian work surfaces, warm amber actions, emerald availability, precise blue accents, Space Grotesk headings and Inter data labels.
+    STORY: Search a work, refine real results, inspect available technical facts and estimates, then choose whether to send a release to Deluge.
+    FIRST VIEWPORT: A compact workspace rail anchors the search, category and quality controls; result groups follow with real artwork and expandable release details.
+    FORM: Sala de Control, an experimental visual direction for this branch. Existing routes, dialogs, result content and actions remain authoritative; mockup data and handlers are excluded.
   -->
-  <body class="min-h-screen flex flex-col antialiased selection:bg-primary selection:text-on-primary">
+  <body class="min-h-screen antialiased selection:bg-primary selection:text-on-primary">
+    <div class="workspace-shell">
     <!-- BARRA DE PROGRESO GLOBAL (controlada por JS) -->
     <div
       id="globalProgressBar"
       class="fixed top-0 left-0 h-1 bg-primary z-[60] transition-all duration-300 opacity-0 w-0"
     ></div>
 
+    <aside class="workspace-rail" aria-label="Navegación principal">
+      <a href="/" class="workspace-brand">
+        <span class="workspace-brand-mark" aria-hidden="true">
+          <span class="material-symbols-outlined">movie_filter</span>
+        </span>
+        <span>
+          <span class="workspace-brand-name">Media Tracker</span>
+          <span class="workspace-brand-caption">Comparador de releases</span>
+        </span>
+      </a>
+      <nav class="workspace-nav" aria-label="Secciones">
+        <a href="#searchForm" class="workspace-nav-link" aria-current="page">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <span>Explorar</span>
+        </a>
+        <button
+          id="openFavoritesBtn"
+          class="workspace-nav-action"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="favoritesModal"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">bookmarks</span>
+          <span>Mi Colección</span>
+        </button>
+        <a href="/diagnostico" class="workspace-nav-link">
+          <span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span>
+          <span>Diagnóstico</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="workspace-main">
     <header
-      class="relative pt-16 pb-12 overflow-hidden flex-shrink-0 border-b border-border-beige/60 bg-surface/90 backdrop-blur"
+      class="workspace-topbar"
       data-purpose="main-header"
     >
-      <div class="container mx-auto px-6 text-center">
-        <div class="inline-flex items-center gap-2 mb-3">
-          <span class="w-6 h-px bg-primary"></span>
-          <span
-            class="text-label-sm uppercase tracking-widest text-primary font-medium"
-            >Curaduría Cinematográfica &amp; Indexación</span
-          >
-          <span class="w-6 h-px bg-primary"></span>
-        </div>
-        <h1
-          class="font-serif text-headline-xl text-charcoal tracking-tight max-w-2xl mx-auto font-light"
-        >
-          Una película para descubrir.
-        </h1>
-        <p
-          class="font-body-lg text-body-lg text-on-surface-variant mt-3 max-w-xl mx-auto leading-relaxed"
-        >
-          Explorá el catálogo crítico, inspeccioná metadatos puros y transferí
-          la mejor versión técnica directo a tu gestor.
+      <div>
+        <h1>Explorar y comparar</h1>
+        <p>
+          Buscá una obra, compará los datos disponibles y elegí una versión para
+          enviar a Deluge.
         </p>
-
-        <!-- Botón Colección Guardada -->
-        <div class="mt-8 flex justify-center">
-          <button
-            id="openFavoritesBtn"
-            class="bg-warm-white border border-border-beige hover:bg-surface-container-low text-charcoal px-6 py-3 rounded-lg font-medium transition-colors shadow-sm flex items-center gap-2"
-          >
-            <span class="material-symbols-outlined text-[16px]">favorite</span>
-            Mi Colección Guardada
-          </button>
-        </div>
       </div>
     </header>
 
-    <main class="container mx-auto px-6 relative z-10 flex-grow pb-12" data-purpose="search-section">
-      <div class="max-w-6xl mx-auto">
+    <main class="workspace-content relative z-10 flex-grow pb-12" data-purpose="search-section">
+      <div class="workspace-content-inner max-w-6xl mx-auto">
         <form
           id="searchForm"
-          class="bg-warm-white rounded-lg shadow-sm p-6 md:p-8 mb-8 border border-border-beige"
+          class="workspace-search-panel bg-surface-container-low rounded-lg shadow-panel p-6 md:p-8 mb-8 border border-outline-variant"
         >
           <input type="hidden" id="min_size_gb" name="min_size_gb" value="{{ default_min_size_gb }}" />
           <input
@@ -333,7 +288,7 @@
             value="1080p"
           />
 
-          <div class="relative mb-6">
+          <div class="workspace-search-row relative mb-6">
             <span
               class="absolute left-5 top-1/2 -translate-y-1/2 flex items-center text-on-surface-variant pointer-events-none"
             >
@@ -343,7 +298,7 @@
               id="query"
               name="query"
               required
-              class="w-full h-14 pl-14 pr-12 bg-transparent text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/80 focus:outline-none rounded-lg border-none"
+              class="w-full h-14 pl-14 pr-12 bg-transparent text-on-surface text-body-md placeholder:text-on-surface-variant/80 focus:outline-none rounded-lg border-none"
               placeholder="Buscar por título, director o palabras clave..."
               type="text"
               autocomplete="off"
@@ -351,7 +306,7 @@
             <button
               type="submit"
               id="searchBtn"
-              class="absolute right-2 top-2 bottom-2 px-6 bg-primary hover:bg-deep-bordeaux text-on-primary font-label-md text-label-md tracking-wider uppercase rounded transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+              class="absolute right-2 top-2 bottom-2 px-6 bg-primary hover:bg-primary-container text-on-primary font-label text-label-md tracking-wider uppercase rounded transition-colors flex items-center justify-center gap-1.5 shadow-control"
               aria-label="Ejecutar búsqueda"
             >
               <span id="btnText">Buscar</span>
@@ -366,7 +321,7 @@
           <!-- HISTORIAL DE BÚSQUEDAS RECIENTES -->
           <div
             id="searchHistoryContainer"
-            class="hidden mb-4 pb-3 border-b border-border-beige/60 flex flex-wrap items-center gap-2"
+            class="hidden mb-4 pb-3 border-b border-outline-variant/60 flex flex-wrap items-center gap-2"
           >
             <span
               class="text-xs text-on-surface-variant font-medium uppercase tracking-wider flex items-center gap-1"
@@ -396,7 +351,7 @@
                 type="radio"
                 name="category"
                 value="all"
-                class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                 checked
               />
               <span class="font-sans font-medium text-sm">Todos</span>
@@ -406,7 +361,7 @@
                 type="radio"
                 name="category"
                 value="movies"
-                class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
               />
               <span class="font-sans font-medium text-sm">Películas</span>
             </label>
@@ -415,7 +370,7 @@
                 type="radio"
                 name="category"
                 value="tv"
-                class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
               />
               <span class="font-sans font-medium text-sm">Series</span>
             </label>
@@ -424,7 +379,7 @@
                 type="radio"
                 name="category"
                 value="docs"
-                class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
               />
               <span class="font-sans font-medium text-sm">Documentales</span>
             </label>
@@ -435,7 +390,7 @@
             id="advancedSettings"
           >
             <div>
-              <label class="block text-sm font-label-md text-on-surface-variant mb-1"
+              <label class="block text-sm font-label text-on-surface-variant mb-1"
                 >Tamaño Mínimo (GB)</label
               >
               <input
@@ -444,11 +399,11 @@
                 value="{{ default_min_size_gb }}"
                 min="0"
                 step="0.5"
-                class="w-full bg-warm-white border border-border-beige text-on-surface rounded-lg px-4 py-2 focus:ring-1 focus:ring-primary outline-none"
+                class="w-full bg-surface-container-low border border-outline-variant text-on-surface rounded-lg px-4 py-2 focus:ring-1 focus:ring-primary outline-none"
               />
             </div>
             <div>
-              <label class="block text-sm font-label-md text-on-surface-variant mb-1"
+              <label class="block text-sm font-label text-on-surface-variant mb-1"
                 >Filtro de Idioma Local</label
               >
               <div class="flex flex-wrap items-center gap-4 mt-2">
@@ -458,7 +413,7 @@
                   <input
                     type="checkbox"
                     id="langLatino"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   Latino
                 </label>
@@ -468,7 +423,7 @@
                   <input
                     type="checkbox"
                     id="langCastellano"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   Castellano
                 </label>
@@ -478,7 +433,7 @@
                   <input
                     type="checkbox"
                     id="langSub"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   Sub
                 </label>
@@ -488,14 +443,14 @@
                   <input
                     type="checkbox"
                     id="langOtro"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   Otros
                 </label>
               </div>
             </div>
             <div>
-              <label class="block text-sm font-label-md text-on-surface-variant mb-1"
+              <label class="block text-sm font-label text-on-surface-variant mb-1"
                 >Etiquetas Especiales</label
               >
               <div class="flex flex-wrap items-center gap-4 mt-2">
@@ -506,7 +461,7 @@
                   <input
                     type="checkbox"
                     id="filterHDR"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   1080p HDR
                 </label>
@@ -516,7 +471,7 @@
                   <input
                     type="checkbox"
                     id="filterHEVC"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   HEVC / x265
                 </label>
@@ -527,19 +482,19 @@
                   <input
                     type="checkbox"
                     id="filterSDR"
-                    class="text-primary bg-surface-container border border-border-beige focus:ring-primary rounded"
+                    class="text-primary bg-surface-container border border-outline-variant focus:ring-primary rounded"
                   />
                   Solo SDR
                 </label>
               </div>
             </div>
             <div>
-              <label class="block text-sm font-label-md text-on-surface-variant mb-1" for="filterMinBpp"
+              <label class="block text-sm font-label text-on-surface-variant mb-1" for="filterMinBpp"
                 >Calidad Mínima (bpp)</label
               >
               <select
                 id="filterMinBpp"
-                class="w-full bg-warm-white border border-border-beige text-on-surface rounded-lg px-4 py-2 focus:ring-1 focus:ring-primary outline-none"
+                class="w-full bg-surface-container-low border border-outline-variant text-on-surface rounded-lg px-4 py-2 focus:ring-1 focus:ring-primary outline-none"
                 title="Bits por píxel estimados a partir del tamaño y la duración. Más alto = mejor calidad por tamaño."
               >
                 <option value="0">Sin filtro</option>
@@ -559,7 +514,7 @@
               id="toggleAdvancedSettings"
               aria-controls="advancedSettings"
               aria-expanded="false"
-              class="text-sm font-label-md text-on-surface-variant uppercase tracking-widest mr-2 cursor-pointer hover:text-on-surface transition-colors bg-transparent border-0 p-0"
+              class="text-sm font-label text-on-surface-variant uppercase tracking-widest mr-2 cursor-pointer hover:text-on-surface transition-colors bg-transparent border-0 p-0"
             >
               <span class="material-symbols-outlined text-[16px]">settings</span>
               Filtros:
@@ -614,7 +569,7 @@
               type="button"
               id="saveFiltersBtn"
               data-save-filters
-              class="text-sm font-label-md text-on-surface-variant hover:text-primary transition-colors bg-transparent border border-border-beige rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5"
+              class="text-sm font-label text-on-surface-variant hover:text-primary transition-colors bg-transparent border border-outline-variant rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5"
               title="Guardar los filtros actuales en la URL y copiar el enlace"
             >
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_add</span>
@@ -647,7 +602,7 @@
           >
             <h2
               id="resultsCount"
-              class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider"
+              class="font-label text-label-md text-on-surface-variant uppercase tracking-wider"
             >
               OBRAS ENCONTRADAS (0)
             </h2>
@@ -691,7 +646,7 @@
                 </label>
                 <select
                   id="sortSelector"
-                  class="bg-transparent text-on-surface font-medium cursor-pointer focus:outline-none rounded-lg px-3 py-2 border border-border-beige"
+                  class="bg-transparent text-on-surface font-medium cursor-pointer focus:outline-none rounded-lg px-3 py-2 border border-outline-variant"
                   aria-label="Criterio de ordenamiento"
                 >
                   <option value="seeders_desc">Más Seeders</option>
@@ -707,7 +662,7 @@
                 <button
                   type="button"
                   id="exportJsonBtn"
-                  class="bg-surface-container-low border border-border-beige text-on-surface hover:bg-surface-container hover:border-outline px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5"
+                  class="bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container hover:border-outline px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5"
                   title="Descargar los resultados cargados en formato JSON"
                   aria-label="Exportar a JSON"
                 >
@@ -717,7 +672,7 @@
                 <button
                   type="button"
                   id="exportCsvBtn"
-                  class="bg-surface-container-low border border-border-beige text-on-surface hover:bg-surface-container hover:border-outline px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5"
+                  class="bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container hover:border-outline px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5"
                   title="Descargar los resultados cargados en formato CSV (Excel)"
                   aria-label="Exportar a CSV"
                 >
@@ -734,7 +689,7 @@
                Accesible: <button>, etiquetas, aria-live, sin handlers inline. -->
           <div
             id="multiSelectBar"
-            class="flex flex-wrap items-center gap-3 mb-4 p-3 rounded-lg border border-border-beige bg-surface-container-low"
+            class="flex flex-wrap items-center gap-3 mb-4 p-3 rounded-lg border border-outline-variant bg-surface-container-low"
             role="group"
             aria-label="Selección múltiple para Deluge"
             data-purpose="multi-select-deluge"
@@ -747,7 +702,7 @@
               type="button"
               id="multiSendBtn"
               data-multi-send
-              class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 transition-colors"
+              class="bg-primary text-on-primary hover:bg-primary-container px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 transition-colors"
               disabled
             >
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_download</span>
@@ -757,7 +712,7 @@
               type="button"
               id="multiClearBtn"
               data-multi-clear
-              class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+              class="bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
             >
               Limpiar selección
             </button>
@@ -776,7 +731,7 @@
                   type="button"
                   id="multiConfirmBtn"
                   data-multi-confirm
-                  class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-primary text-on-primary hover:bg-primary-container px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Confirmar envío
                 </button>
@@ -784,7 +739,7 @@
                   type="button"
                   id="multiCancelBtn"
                   data-multi-cancel
-                  class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Cancelar
                 </button>
@@ -808,7 +763,7 @@
           <div id="loadMoreContainer" class="hidden text-center mt-12">
             <button
               id="loadMoreBtn"
-              class="bg-warm-white border border-border-beige text-on-surface hover:bg-surface-container hover:border-outline px-8 py-4 rounded-lg font-medium transition-colors shadow-sm"
+              class="bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container hover:border-outline px-8 py-4 rounded-lg font-medium transition-colors shadow-control"
             >
               <span class="material-symbols-outlined text-[18px] mr-2">add</span>
               Cargar Más Resultados
@@ -824,16 +779,16 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="favoritesModalTitle"
-      class="fixed inset-0 z-50 bg-on-surface/10 backdrop-blur-sm hidden flex items-center justify-center opacity-0 transition-opacity duration-300"
+      class="fixed inset-0 z-50 bg-on-surface/10 hidden flex items-center justify-center opacity-0 transition-opacity duration-300"
     >
       <div
-        class="bg-warm-white border border-border-beige rounded-lg w-full max-w-5xl max-h-[90vh] flex flex-col shadow-lg overflow-hidden m-4 transform scale-95 transition-transform duration-300"
+        class="bg-surface-container-low border border-outline-variant rounded-lg w-full max-w-5xl max-h-[90vh] flex flex-col shadow-panel overflow-hidden m-4 transform scale-95 transition-transform duration-300"
         id="favoritesModalInner"
       >
-        <div class="p-6 border-b border-border-beige flex justify-between items-center bg-surface-container-low">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
           <h2
             id="favoritesModalTitle"
-            class="font-serif text-headline-lg text-charcoal tracking-tight flex items-center gap-3"
+            class="font-headline text-headline-lg text-on-surface tracking-tight flex items-center gap-3"
           >
             <span class="material-symbols-outlined text-primary">favorite</span>
             Mi Colección Guardada
@@ -848,12 +803,12 @@
 
         <div class="p-6 overflow-y-auto flex-grow">
           <section
-            class="mb-6 rounded-lg border border-border-beige bg-surface-container-low p-4"
+            class="mb-6 rounded-lg border border-outline-variant bg-surface-container-low p-4"
             aria-labelledby="collectionBackupTitle"
           >
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 id="collectionBackupTitle" class="font-label-md text-label-md text-on-surface">
+                <h3 id="collectionBackupTitle" class="font-label text-label-md text-on-surface">
                   Copia de seguridad local
                 </h3>
                 <p class="mt-1 text-sm text-on-surface-variant">
@@ -864,14 +819,14 @@
                 <button
                   type="button"
                   id="exportCollectionBtn"
-                  class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Exportar JSON
                 </button>
                 <button
                   type="button"
                   id="importCollectionBtn"
-                  class="bg-primary text-on-primary hover:bg-deep-bordeaux px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-primary text-on-primary hover:bg-primary-container px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Importar JSON
                 </button>
@@ -886,7 +841,7 @@
             </div>
             <div
               id="collectionImportPreview"
-              class="hidden mt-4 rounded-lg border border-outline-variant bg-warm-white p-3"
+              class="hidden mt-4 rounded-lg border border-outline-variant bg-surface-container-low p-3"
               aria-labelledby="collectionImportSummary"
             >
               <p id="collectionImportSummary" class="text-sm text-on-surface"></p>
@@ -899,7 +854,7 @@
                   type="button"
                   id="mergeCollectionBtn"
                   disabled
-                  class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Combinar
                 </button>
@@ -914,7 +869,7 @@
                 <button
                   type="button"
                   id="cancelCollectionImportBtn"
-                  class="bg-transparent border border-border-beige text-on-surface-variant hover:bg-surface-container-low px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                  class="bg-transparent border border-outline-variant text-on-surface-variant hover:bg-surface-container-low px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                 >
                   Cancelar
                 </button>
@@ -946,15 +901,15 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="subtitlesModalTitle"
-      class="fixed inset-0 z-50 bg-on-surface/10 backdrop-blur-sm hidden flex items-center justify-center opacity-0 transition-opacity duration-300"
+      class="fixed inset-0 z-50 bg-on-surface/10 hidden flex items-center justify-center opacity-0 transition-opacity duration-300"
     >
       <div
-        class="bg-warm-white border border-border-beige rounded-lg w-full max-w-3xl max-h-[90vh] flex flex-col shadow-lg overflow-hidden m-4 transform scale-95 transition-transform duration-300"
+        class="bg-surface-container-low border border-outline-variant rounded-lg w-full max-w-3xl max-h-[90vh] flex flex-col shadow-panel overflow-hidden m-4 transform scale-95 transition-transform duration-300"
         id="subtitlesModalInner"
       >
-        <div class="p-6 border-b border-border-beige flex justify-between items-center bg-surface-container-low">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
           <h2
-            class="font-serif text-headline-lg text-charcoal tracking-tight flex items-center gap-3"
+            class="font-headline text-headline-lg text-on-surface tracking-tight flex items-center gap-3"
             id="subtitlesModalTitle"
           >
             <span class="material-symbols-outlined text-primary">closed_caption</span>
@@ -979,23 +934,23 @@
 
           <div
             id="subtitlesEpisodePicker"
-            class="hidden mb-4 flex flex-col sm:flex-row sm:items-center gap-2 bg-surface-container-low border border-border-beige rounded-lg p-3"
+            class="hidden mb-4 flex flex-col sm:flex-row sm:items-center gap-2 bg-surface-container-low border border-outline-variant rounded-lg p-3"
           >
             <label
               for="subtitlesEpisodeSelect"
-              class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1"
+              class="font-label text-label-md text-on-surface-variant flex items-center gap-1"
             >
               <span class="material-symbols-outlined text-[16px]">list</span>
               Episodio:
             </label>
             <select
               id="subtitlesEpisodeSelect"
-              class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 flex-grow focus:outline-none focus:ring-1 focus:ring-primary"
+              class="bg-surface-container-low border border-outline-variant text-on-surface rounded-lg px-3 py-2 flex-grow focus:outline-none focus:ring-1 focus:ring-primary"
             ></select>
           </div>
           <div
             id="subtitleFilters"
-            class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-border-beige bg-surface-container-low p-3"
+            class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-3"
             role="group"
             aria-label="Filtros de subtítulos"
           >
@@ -1003,7 +958,7 @@
               Idioma
               <select
                 id="subtitleLanguageFilter"
-                class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                class="bg-surface-container-low border border-outline-variant text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="es" selected>Español</option>
                 <option value="all">Todos los idiomas</option>
@@ -1018,7 +973,7 @@
               Formato
               <select
                 id="subtitleFormatFilter"
-                class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                class="bg-surface-container-low border border-outline-variant text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="all">Todos los formatos</option>
                 <option value="srt">SRT</option>
@@ -1033,7 +988,7 @@
               Traducción
               <select
                 id="subtitleTranslationFilter"
-                class="bg-warm-white border border-border-beige text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                class="bg-surface-container-low border border-outline-variant text-on-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 <option value="all">Cualquier tipo</option>
                 <option value="without-automatic">Excluir traducción automática</option>
@@ -1066,7 +1021,7 @@
               id="fallbackSubtitlesLink"
               href="#"
               target="_blank"
-              class="bg-surface-container border border-border-beige text-on-surface hover:bg-surface-container-low px-6 py-2 rounded-lg text-sm font-medium border transition-colors flex items-center justify-center gap-2 max-w-sm"
+              class="bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-low px-6 py-2 rounded-lg text-sm font-medium border transition-colors flex items-center justify-center gap-2 max-w-sm"
             >
               <span class="material-symbols-outlined text-[18px]">open_in_new</span>
               Buscar Manualmente en la Web
@@ -1076,20 +1031,19 @@
       </div>
     </div>
 
-    <footer
-      class="container mx-auto px-6 py-8 border-t border-border-beige mt-auto text-center flex-shrink-0 bg-surface"
-      data-purpose="main-footer"
-    >
+    <footer class="workspace-footer text-center flex-shrink-0" data-purpose="main-footer">
       <div class="flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-2">
-          <span class="font-serif font-headline-sm text-headline-sm text-charcoal tracking-tight">MEDIA TRACKER</span>
-          <span class="font-body-sm text-body-sm text-on-surface-variant">— Archivo Cinematográfico &amp; Gestor Técnico</span>
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight">MEDIA TRACKER</span>
+          <span class="text-body-sm text-on-surface-variant">— Buscador &amp; Comparador Técnico</span>
         </div>
-        <p class="font-body-sm text-body-sm text-on-surface-variant">
-          © 2026 Media Tracker. Precisión editorial y control de catálogo.
+        <p class="text-body-sm text-on-surface-variant">
+          © 2026 Media Tracker. Cartelera local y comparación técnica de releases.
         </p>
       </div>
     </footer>
+    </div>
+    </div>
 
     <script src="/static/js/release_compare.js"></script>
     <script src="/static/js/subtitle_filters.js"></script>

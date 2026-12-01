@@ -120,8 +120,8 @@ check(!html.includes("data-torrent-select"), "sin seleccion: no checkbox");
 html = rc.renderCompactTorrents([t]);
 check(!html.includes("data-torrent-select"), "compacta sin seleccion: no checkbox");
 
-// Contraste: tabla detallada clara, tarjetas compactas oscuras.
-const tablaClara = rc.renderDetailedTorrents([
+// Contraste: tabla detallada y tarjetas compactas oscuras.
+const tablaOscura = rc.renderDetailedTorrents([
   torrent({
     title: "Pelicula.WEB-DL",
     spanish_support: "Subtitulado",
@@ -129,14 +129,14 @@ const tablaClara = rc.renderDetailedTorrents([
   }),
 ], "P");
 check(
-  tablaClara.includes("text-on-surface bg-warm-white") &&
-    !tablaClara.includes("text-tech-text") &&
-    !tablaClara.includes("text-tech-secondary"),
-  "tabla detallada usa texto oscuro sobre la superficie clara"
+  tablaOscura.includes("text-on-surface bg-surface-container-low") &&
+    !tablaOscura.includes("text-tech-text") &&
+    !tablaOscura.includes("text-tech-secondary"),
+  "tabla detallada usa texto legible sobre el panel oscuro"
 );
 check(
-  tablaClara.includes("bg-surface-container-high text-on-surface border-outline-variant"),
-  "badges neutros de la tabla tienen contraste para fondo claro"
+  tablaOscura.includes("bg-surface-container-high text-on-surface border-outline-variant"),
+  "badges neutros de la tabla tienen contraste para fondo oscuro"
 );
 const tablaConEstado = rc.renderDetailedTorrents([
   torrent({

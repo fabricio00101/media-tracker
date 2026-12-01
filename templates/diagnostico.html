@@ -9,51 +9,45 @@
          llamar al endpoint interno protegido. -->
     <meta name="api-token" content="{{ api_token or '' }}" />
     <title>Diagnóstico de integraciones | Media Tracker</title>
-    <style>
-      body { font-family: "Trebuchet MS", "Segoe UI", sans-serif; margin: 2rem; color: #142a56; background: #f4d94c; }
-      h1 { font-family: Impact, "Arial Narrow", sans-serif; font-size: 2rem; line-height: 1.1; letter-spacing: -.03em; text-transform: uppercase; }
-      table { border-collapse: collapse; width: 100%; max-width: 60rem; margin-top: 1rem; background: #fff9db; }
-      th, td { border: 1px solid #b7a233; padding: 0.65rem 0.75rem; text-align: left; vertical-align: top; }
-      th { background: #dce5ff; color: #142a56; }
-      .estado { font-weight: 600; }
-      .disponible { color: #075e50; }
-      .no_disponible { color: #9c3d22; }
-      .no_configurado { color: #715d1e; }
-      #estado { margin: 0.75rem 0; }
-      button { padding: 0.65rem 1rem; border: 0; border-radius: 4px; background: #203dc7; color: #fff9db; box-shadow: 3px 3px 0 rgba(20, 42, 86, .14); font: inherit; font-weight: 700; cursor: pointer; }
-      a { color: #203dc7; }
-      button:focus-visible { outline: 3px solid #fff9db; outline-offset: 2px; box-shadow: 0 0 0 6px #142a56; }
-      a:focus-visible { outline: 3px solid #203dc7; outline-offset: 2px; }
-      .nota { color: #3e5074; font-size: 0.9rem; max-width: 60rem; }
-      @media (max-width: 640px) {
-        body { margin: 1rem; }
-        #tabla { display: block; overflow-x: auto; }
-      }
-    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/theme.css" />
   </head>
-  <body>
-    <p><a href="/">← Volver a Media Tracker</a></p>
-    <h1>Diagnóstico de integraciones</h1>
-    <p class="nota">
-      Estado de Prowlarr, TMDB, OpenSubtitles, Deluge y Redis.
-      Las comprobaciones tienen timeout y no muestran secretos, credenciales,
-      URLs privadas, respuestas completas ni trazas. No se muestran valores
-      de variables de entorno.
-    </p>
-    <button id="recheckBtn" type="button">Volver a comprobar</button>
-    <p id="estado" role="status" aria-live="polite">Cargando…</p>
-    <table id="tabla" hidden>
-      <thead>
-        <tr>
-          <th scope="col">Servicio</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Latencia</th>
-          <th scope="col">Mensaje</th>
-        </tr>
-      </thead>
-      <tbody id="cuerpo"></tbody>
-    </table>
-    <p id="generado" class="nota"></p>
+  <body class="diagnostic-page">
+    <header class="diagnostic-header">
+      <div>
+        <a href="/">← Volver a Media Tracker</a>
+        <h1>Diagnóstico de integraciones</h1>
+        <p>
+          Estado de Prowlarr, TMDB, OpenSubtitles, Deluge y Redis.
+          Las comprobaciones tienen timeout y no muestran secretos, credenciales,
+          URLs privadas, respuestas completas ni trazas. No se muestran valores
+          de variables de entorno.
+        </p>
+      </div>
+      <button id="recheckBtn" class="mt-btn-primary" type="button">
+        Volver a comprobar
+      </button>
+    </header>
+    <main class="diagnostic-main">
+      <p id="estado" class="nota" role="status" aria-live="polite">Cargando…</p>
+      <div class="diagnostic-table-wrap">
+        <table id="tabla" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Servicio</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Latencia</th>
+              <th scope="col">Mensaje</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo"></tbody>
+        </table>
+      </div>
+      <p id="generado" class="nota"></p>
+    </main>
     <script src="/static/js/diagnostico.js"></script>
   </body>
 </html>

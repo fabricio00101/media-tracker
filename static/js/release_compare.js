@@ -325,11 +325,11 @@
   function releaseActionsHTML(d) {
     var safeMagnet = escapeHtml(d.magnet || "");
     var copyBtnHTML = d.magnet
-      ? '<button type="button" data-magnet-copy="' + safeMagnet + '" class="text-on-surface-variant hover:text-primary transition-colors p-3 rounded-lg bg-surface-container-low hover:bg-surface-container border border-border-beige" title="Copiar Magnet" aria-label="Copiar magnet del release">' +
+      ? '<button type="button" data-magnet-copy="' + safeMagnet + '" class="text-on-surface-variant hover:text-primary transition-colors p-3 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant" title="Copiar Magnet" aria-label="Copiar magnet del release">' +
         '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>'
       : "";
     var delugeBtnHTML = d.magnet
-      ? '<button type="button" data-magnet-deluge="' + safeMagnet + '" class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 transition-all flex-grow md:flex-grow-0 justify-center group/deluge shadow-sm">' +
+      ? '<button type="button" data-magnet-deluge="' + safeMagnet + '" class="bg-primary text-on-primary hover:bg-primary-container px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 transition-all flex-grow md:flex-grow-0 justify-center group/deluge shadow-control">' +
         '<span class="material-symbols-outlined text-[16px]" data-role="deluge-icon" aria-hidden="true">cloud_download</span> <span class="btn-text">Enviar a Deluge</span></button>'
       : '<span class="text-xs text-on-surface-variant">Sin link</span>';
     return copyBtnHTML + delugeBtnHTML;
@@ -372,7 +372,7 @@
         '<span class="px-2 py-1 ' + badge.cls + ' flex-shrink-0 text-[10px] font-medium rounded border">' + escapeHtml(badge.text) + "</span>" +
         spanishBadge(d.idioma) +
         "</div>" +
-        '<p class="font-body-sm text-body-sm text-tech-secondary mb-1.5 break-words" title="' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + "</p>" +
+        '<p class="text-body-sm text-tech-secondary mb-1.5 break-words" title="' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + "</p>" +
         '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">' + requiredChipsHTML(d) + "</div>" +
         (d.tracker
           ? '<p class="text-xs text-tech-secondary mb-1.5 truncate"><span class="material-symbols-outlined text-[12px] mr-1" aria-hidden="true">server</span>' + escapeHtml(d.tracker) + "</p>"
@@ -467,7 +467,7 @@
 
     return (
       '<div class="release-compare-wrap overflow-x-auto" role="region" aria-label="Comparación de releases del grupo" tabindex="0">' +
-      '<table class="release-compare w-full border-collapse text-on-surface bg-warm-white rounded-lg">' +
+      '<table class="release-compare w-full border-collapse text-on-surface bg-surface-container-low rounded-lg">' +
       '<caption class="text-left text-xs text-on-surface-variant mb-2">Comparación de releases' +
       (captionTitle ? " de " + escapeHtml(captionTitle) : "") +
       ". Los campos no entregados por el backend se marcan " + NOT_AVAILABLE + ". Las estimaciones técnicas no son mediciones del archivo.</caption>" +

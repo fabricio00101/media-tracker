@@ -122,7 +122,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           tagsDiv.innerHTML = searchHistory.map(item => `
               <button
                   type="button"
-                  class="history-tag-btn px-3 py-1 bg-surface-container-low border border-border-beige text-on-surface-variant hover:text-primary hover:bg-surface-container hover:border-outline rounded-full text-xs font-medium transition-all flex items-center gap-1.5"
+                  class="history-tag-btn px-3 py-1 bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-primary hover:bg-surface-container hover:border-outline rounded-full text-xs font-medium transition-all flex items-center gap-1.5"
                   data-query="${escapeHtml(item)}"
               >
                   <span>${escapeHtml(item)}</span>
@@ -292,23 +292,23 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           lista.sort((a,b) => new Date(b.added_at) - new Date(a.added_at)).forEach(fav => {
               const info = fav.info;
               const posterImg = info.poster_url
-                ? `<img src="${escapeHtml(info.poster_url)}" alt="${escapeHtml(info.title)}" class="w-24 h-36 object-cover rounded-md shadow-sm flex-shrink-0 border border-border-beige">`
-                : `<div class="w-24 h-36 bg-tech-surface rounded-md flex-shrink-0 flex items-center justify-center border border-tech-border"><span class="material-symbols-outlined text-tech-secondary text-3xl">film</span></div>`;
+                ? `<img src="${escapeHtml(info.poster_url)}" alt="${escapeHtml(info.title)}" class="w-24 h-36 object-cover rounded-md shadow-poster flex-shrink-0 border border-outline-variant">`
+                : `<div class="w-24 h-36 bg-tech-surface rounded-md flex-shrink-0 flex items-center justify-center border border-tech-border"><span class="material-symbols-outlined text-tech-secondary text-3xl" aria-hidden="true">movie</span></div>`;
                 
               const card = document.createElement('div');
-              card.className = "bg-warm-white rounded-lg p-4 border border-border-beige flex gap-4 items-start hover:border-primary transition-colors shadow-sm";
+              card.className = "bg-surface-container-low rounded-lg p-4 border border-outline-variant flex gap-4 items-start hover:border-primary transition-colors shadow-poster";
               card.innerHTML = `
                   ${posterImg}
                   <div class="flex flex-col flex-grow h-full">
                       <div class="flex justify-between items-start mb-2">
-                           <h3 class="font-serif font-headline-md text-headline-md text-charcoal leading-tight mb-1">${escapeHtml(info.title)} <span class="font-sans text-on-surface-variant text-sm">(${escapeHtml(info.year || "?")})</span></h3>
+                           <h3 class="font-headline text-headline-md text-on-surface leading-tight mb-1">${escapeHtml(info.title)} <span class="font-sans text-on-surface-variant text-sm">(${escapeHtml(info.year || "?")})</span></h3>
                            <button type="button" data-fav-remove="${escapeHtml(fav.key)}" data-fav-info="${escapeHtml(encodeData(info))}" class="text-error hover:text-on-error-container p-2 ml-2 bg-error/10 rounded-full transition-colors" title="Eliminar de favoritos">
                                <span class="material-symbols-outlined text-[18px]">delete</span>
                            </button>
                       </div>
-                      <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 mb-3">${escapeHtml(info.overview || "Sin sinopsis disponible.")}</p>
+                      <p class="text-body-sm text-on-surface-variant line-clamp-3 mb-3">${escapeHtml(info.overview || "Sin sinopsis disponible.")}</p>
                       
-                      <button type="button" data-fav-search="${escapeHtml(info.title)}" class="mt-auto bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium transition-all w-full flex items-center justify-center gap-2 shadow-sm">
+                      <button type="button" data-fav-search="${escapeHtml(info.title)}" class="mt-auto bg-primary text-on-primary hover:bg-primary-container px-4 py-2 rounded-lg text-sm font-medium transition-all w-full flex items-center justify-center gap-2 shadow-control">
                           <span class="material-symbols-outlined text-[16px]">search</span> Buscar Torrents
                       </button>
                   </div>
@@ -625,7 +625,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                       `<span class="rounded bg-surface-container px-2 py-0.5 text-[10px] text-on-surface-variant">${escapeHtml(label)}</span>`
                   ).join("");
                   const downloadControl = canDownload
-                      ? `<button type="button" data-sub-file="${escapeHtml(fileId)}" class="bg-primary text-on-primary hover:bg-deep-bordeaux px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 flex-shrink-0 shadow-sm">
+                      ? `<button type="button" data-sub-file="${escapeHtml(fileId)}" class="bg-primary text-on-primary hover:bg-primary-container px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 flex-shrink-0 shadow-control">
                                   <span class="material-symbols-outlined text-[16px]">download</span> Descargar
                               </button>`
                       : `<span class="text-xs text-on-surface-variant">Descarga no disponible</span>`;
@@ -637,7 +637,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                                   <span class="px-2 py-0.5 bg-tech-border text-tech-text rounded text-[10px] font-medium border border-tech-border/50">${escapeHtml(language)}</span>
                                   <span class="text-[10px] text-tertiary-fixed-dim"><span class="material-symbols-outlined text-[10px]">star</span> ${escapeHtml(rating)}</span>
                               </div>
-                              <p class="font-body-sm text-body-sm text-tech-text break-all" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</p>
+                              <p class="text-body-sm text-tech-text break-all" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</p>
                               <div class="mt-2 flex flex-wrap gap-1">${detailsHtml}</div>
                           </div>
                           ${downloadControl}
@@ -730,7 +730,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
               window.open(data.link, '_blank', 'noopener,noreferrer');
               setTimeout(() => {
                   btnEl.innerHTML = '<span class="material-symbols-outlined text-[16px] mr-1">check_circle</span> Listo';
-                  btnEl.classList.remove("bg-primary", "hover:bg-deep-bordeaux");
+                  btnEl.classList.remove("bg-primary", "hover:bg-primary-container");
                   btnEl.classList.add("bg-tertiary-fixed/30", "text-on-tertiary-fixed");
               }, 1000);
           } catch(err) {
@@ -951,7 +951,7 @@ const filterBtns = document.querySelectorAll(".filter-btn");
           const resultsList = document.getElementById("resultsList");
           if (!resultsSection || !resultsCount || !resultsList) return;
           resultsCount.textContent = "SIN RESULTADOS";
-          resultsList.innerHTML = `<div class="bg-warm-white border border-border-beige rounded-lg p-6 text-center text-on-surface-variant font-body-md text-body-md">${escapeHtml(mensaje)}</div>`;
+          resultsList.innerHTML = `<div class="bg-surface-container-low border border-outline-variant rounded-lg p-6 text-center text-on-surface-variant text-body-md">${escapeHtml(mensaje)}</div>`;
           resultsSection.classList.remove("hidden");
           document.getElementById('loadMoreContainer')?.classList.add('hidden');
       };
@@ -1440,13 +1440,13 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                  : "";
                
                const posterImg = info.poster_url
-                ? `<img src="${escapeHtml(info.poster_url)}" alt="${escapeHtml(info.title)}" class="w-full h-[400px] object-cover object-top border-b border-border-beige" loading="lazy">`
-                : `<div class="w-full h-[400px] bg-surface-container-low flex items-center justify-center border-b border-border-beige">
-                               <span class="material-symbols-outlined text-tech-secondary text-6xl">film</span>
+                ? `<img src="${escapeHtml(info.poster_url)}" alt="${escapeHtml(info.title)}" class="w-full h-[400px] object-cover object-top border-b border-outline-variant" loading="lazy">`
+                : `<div class="w-full h-[400px] bg-surface-container-low flex items-center justify-center border-b border-outline-variant">
+                               <span class="material-symbols-outlined text-on-surface-variant text-6xl" aria-hidden="true">movie</span>
                            </div>`;
 
               const card = document.createElement("div");
-              card.className = `movie-group-card group bg-warm-white border border-border-beige rounded-lg overflow-hidden flex flex-col shadow-sm`;
+              card.className = `movie-group-card group bg-surface-container-low border border-outline-variant rounded-lg overflow-hidden flex flex-col shadow-poster`;
 
               const isFav = favorites.some(f => f.key === groupKey);
               const favIcon = isFav ? '<span class="material-symbols-outlined">favorite</span>' : '<span class="material-symbols-outlined">favorite_border</span>';
@@ -1456,25 +1456,25 @@ const filterBtns = document.querySelectorAll(".filter-btn");
                         <div class="relative group/poster">
                             ${posterImg}
                             <div class="absolute inset-0 bg-black/60 opacity-0 group-hover/poster:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                                <button type="button" class="fav-btn ${favClass} bg-surface-container-low hover:bg-surface-container p-3 rounded-full text-3xl transition-all transform hover:scale-110 shadow-sm border border-border-beige" data-key="${escapeHtml(groupKey)}" data-fav-info="${escapeHtml(encodeData(info))}" title="Guardar / Quitar Favorito">
+                                <button type="button" class="fav-btn ${favClass} bg-surface-container-low hover:bg-surface-container p-3 rounded-full text-3xl transition-all transform hover:scale-110 shadow-control border border-outline-variant" data-key="${escapeHtml(groupKey)}" data-fav-info="${escapeHtml(encodeData(info))}" title="Guardar / Quitar Favorito">
                                     ${favIcon}
                                 </button>
                             </div>
                         </div>
                         <div class="p-6 flex flex-col flex-grow">
-                            <h3 class="font-serif font-headline-lg text-headline-lg text-charcoal mb-2 leading-tight">${escapeHtml(info.title)} <span class="font-sans text-on-surface-variant">(${escapeHtml(info.year || "?")})</span></h3>
-                            <p class="font-body-md text-body-md text-on-surface-variant mb-6 line-clamp-3" title="${escapeHtml(info.overview || "")}">${escapeHtml(info.overview || "Sin sinopsis disponible.")}</p>
+                            <h3 class="font-headline text-headline-lg text-on-surface mb-2 leading-tight">${escapeHtml(info.title)} <span class="font-sans text-on-surface-variant">(${escapeHtml(info.year || "?")})</span></h3>
+                            <p class="text-body-md text-on-surface-variant mb-6 line-clamp-3" title="${escapeHtml(info.overview || "")}">${escapeHtml(info.overview || "Sin sinopsis disponible.")}</p>
                             
                             <div class="flex gap-2 mt-auto mb-4">
                                 ${buildSubtitlesButton(info, episodes || [])}
                             </div>
 
                             <details class="group/details">
-                                <summary class="list-none cursor-pointer bg-surface-container-low hover:bg-surface-container border border-border-beige rounded-lg p-4 font-medium text-center transition-colors flex items-center justify-center gap-2">
+                                <summary class="list-none cursor-pointer bg-surface-container-low hover:bg-surface-container border border-outline-variant rounded-lg p-4 font-medium text-center transition-colors flex items-center justify-center gap-2">
                                     <span class="font-sans text-on-surface">Ver ${visibleCount} Torrents Disponibles</span>
                                     <span class="material-symbols-outlined text-[16px] group-open/details:rotate-180 transition-transform text-on-surface-variant">expand_more</span>
                                 </summary>
-                                <div class="mt-4 pt-4 border-t border-border-beige/50">
+                                <div class="mt-4 pt-4 border-t border-outline-variant/50">
                                     ${visibleTorrentsHTML}
                                 </div>
                             </details>

@@ -3,80 +3,221 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Error {{ code }} - Media Tracker</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <title>Error {{ code }} | Media Tracker</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="/static/css/theme.css" />
     <style>
       body {
-        font-family: "Inter", sans-serif;
-        background-color: #0f1117;
-        color: #f3f4f6;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
       }
-      .hero-gradient {
-        background: radial-gradient(
-          circle at top,
-          rgba(139, 92, 246, 0.15) 0%,
-          rgba(15, 17, 23, 1) 70%
-        );
+
+      .error-header {
+        padding: 3rem 1.5rem 2rem;
+        text-align: center;
+        border-bottom: 2px solid var(--mt-outline-variant);
+      }
+
+      .error-code-badge {
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        padding: 0.25rem 0.65rem;
+        background-color: var(--mt-error-container);
+        color: var(--mt-on-error-container);
+        border: 2px solid var(--mt-error);
+        border-radius: var(--mt-radius-md);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .error-title {
+        margin: 0 auto 0.75rem;
+        max-width: 42rem;
+        font-size: clamp(2rem, 5vw, 2.5rem);
+        line-height: 1.05;
+        color: var(--mt-on-surface);
+      }
+
+      .error-description {
+        margin: 0 auto;
+        max-width: 38rem;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--mt-on-surface-variant);
+      }
+
+      .error-main {
+        flex: 1 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+
+      .error-card {
+        width: min(100%, 38rem);
+        padding: 2.25rem 2rem;
+        text-align: center;
+      }
+
+      .error-icon-wrap {
+        width: 4.5rem;
+        height: 4.5rem;
+        margin: 0 auto 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--mt-error-container);
+        color: var(--mt-error);
+        border: 2px solid var(--mt-error);
+        border-radius: var(--mt-radius-lg);
+        box-shadow: var(--mt-shadow-control);
+      }
+
+      .error-subtitle {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.25rem, 3vw, 1.5rem);
+        line-height: 1.15;
+        color: var(--mt-on-surface);
+      }
+
+      .error-hint {
+        margin: 0 0 1.75rem;
+        color: var(--mt-on-surface-variant);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+
+      .error-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        justify-content: center;
+      }
+
+      .error-support {
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--mt-outline-variant);
+        color: var(--mt-on-surface-variant);
+        font-size: 0.875rem;
+      }
+
+      .error-footer {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        border-top: 2px solid var(--mt-outline-variant);
+        color: var(--mt-on-surface-variant);
+        font-size: 0.875rem;
+      }
+
+      .error-footer p {
+        margin: 0;
+      }
+
+      @media (max-width: 520px) {
+        .error-card {
+          padding: 1.75rem 1.25rem;
+        }
+        .error-actions {
+          flex-direction: column;
+        }
+        .error-actions .mt-btn-primary,
+        .error-actions .mt-btn-secondary {
+          width: 100%;
+          box-sizing: border-box;
+        }
       }
     </style>
   </head>
-  <body class="min-h-screen flex flex-col">
-    <header class="relative pt-20 pb-12 hero-gradient overflow-hidden flex-shrink-0">
-      <div class="container mx-auto px-4 text-center">
-        <h1
-          class="text-5xl md:text-7xl font-extrabold tracking-tighter mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400"
-        >
-          {{ title }}
-        </h1>
-        <p class="text-gray-400 text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto">
-          {{ description }}
-        </p>
-      </div>
+  <body>
+    <header class="error-header">
+      <span class="error-code-badge">Error {{ code }}</span>
+      <h1 class="error-title">{{ title }}</h1>
+      <p class="error-description">{{ description }}</p>
     </header>
 
-    <main class="container mx-auto px-4 -mt-8 relative z-10 flex-grow">
-      <div class="max-w-2xl mx-auto bg-[#1a1d24] rounded-2xl p-12 border border-white/10 text-center">
-        <div class="w-24 h-24 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-8">
-          <i class="fas fa-exclamation-triangle text-5xl text-red-500"></i>
+    <main class="error-main">
+      <div class="mt-panel error-card">
+        <div class="error-icon-wrap" aria-hidden="true">
+          <svg
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
         </div>
-        
-        <h2 class="text-3xl font-bold text-white mb-4">{{ subtitle }}</h2>
-        
-        <p class="text-gray-400 text-lg mb-8">
-          Revisa la dirección escrita o vuelve al inicio para seguir explorando.
+
+        <h2 class="error-subtitle">{{ subtitle }}</h2>
+
+        <p class="error-hint">
+          Revisá la dirección escrita o volvé al inicio para seguir explorando.
         </p>
-        
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="/" class="bg-violet-600 hover:bg-violet-700 text-white px-8 py-3 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
-            <i class="fas fa-home"></i> Volver al Inicio
+
+        <div class="error-actions">
+          <a href="/" class="mt-btn-primary">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+            Volver al Inicio
           </a>
           <button
             type="button"
             data-action="reload"
-            class="bg-[#252a35] border border-white/10 hover:border-violet-500/50 text-gray-300 hover:text-white px-8 py-3 rounded-xl font-bold transition-colors"
+            class="mt-btn-secondary"
           >
-            <i class="fas fa-redo mr-2"></i> Recargar Página
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            Recargar Página
           </button>
         </div>
-        
-        <div class="mt-12 pt-8 border-t border-white/5">
-          <p class="text-gray-400 text-sm">Si el problema persiste, por favor contacta con el soporte técnico.</p>
-        </div>
+
+        <p class="error-support">
+          Si el problema persiste, revisá el estado del servidor o el diagnóstico de integraciones.
+        </p>
       </div>
     </main>
 
-    <footer class="container mx-auto px-4 py-8 border-t border-white/5 mt-auto text-center flex-shrink-0">
-      <p class="text-gray-400 text-sm">
-        © 2026 Buscador de Alta Fidelidad. Diseñado para entusiastas del cine.
-      </p>
+    <footer class="error-footer">
+      <p>© 2026 Media Tracker — Cartelera local y comparación técnica de releases.</p>
     </footer>
 
     <script nonce="{{ csp_nonce }}">
