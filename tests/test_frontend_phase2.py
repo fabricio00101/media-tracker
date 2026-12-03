@@ -72,12 +72,32 @@ def test_render_usa_datos_crudos_no_se_prerenderiza(app_js):
 # --- Comparación por grupo --------------------------------------------------
 
 def test_comparacion_por_grupo_tabla_accesible(rc_js):
-    assert "<table" in rc_js
-    assert "<caption" in rc_js
-    assert 'scope="col"' in rc_js
-    assert 'scope="row"' in rc_js
-    assert 'tabindex="0"' in rc_js and 'role="region"' in rc_js
-    assert "overflow-x-auto" in rc_js  # responsive
+    # Modo detallado rediseñado: composición adaptable por release, sin tabla
+    # de doce columnas ni scroll horizontal; no se pierde accesibilidad.
+    assert "release-compare-wrap" in rc_js
+    assert 'role="region"' in rc_js and 'tabindex="0"' in rc_js
+    assert "aria-label=" in rc_js  # región etiquetada
+    # <caption> -> p.release-compare-caption
+    assert "release-compare-caption" in rc_js
+    assert "<caption" not in rc_js
+    # lista real <ul role="list"> + <li>, no <table>
+    assert "<ul" in rc_js and "<li" in rc_js
+    assert 'role="list"' in rc_js
+    assert "<table" not in rc_js
+    assert "release-card-detailed" in rc_js
+    # encabezados de campo <dt>/<dd> + release-field-label; scope=col/row -> estructura nueva
+    assert "<dt" in rc_js and "<dd" in rc_js
+    assert "release-field-label" in rc_js
+    assert "release-title" in rc_js  # scope="row" -> título <h4 class="release-title">
+    assert 'scope="col"' not in rc_js
+    assert 'scope="row"' not in rc_js
+    assert "<th" not in rc_js
+    # sin scroll horizontal
+    assert "overflow-x-auto" not in rc_js
+    # detalles secundarios en <details> accesible
+    assert "<details" in rc_js
+    assert "release-details" in rc_js
+    # vista compacta preservada
     assert "release-list-compact" in rc_js  # vista compacta
 
 
@@ -121,8 +141,11 @@ def test_escapado_seguro_sin_html_sin_escapar(rc_js, app_js):
     for prohibido in ("onclick=", "onerror=", "onload=", "onmouseover="):
         assert prohibido not in rc_js
         assert prohibido not in app_js
-    # atributos data-* escapados
-    assert 'data-magnet-copy="' in rc_js and "escapeHtml(d.magnet" in rc_js
+    # atributos data-* escapados (escapeAttr ≡ escapeHtml; neutraliza & < > " ')
+    assert 'data-magnet-copy="' in rc_js
+    assert 'data-magnet-deluge="' in rc_js
+    assert "escapeAttr(d.magnet" in rc_js
+    assert "function escapeAttr" in rc_js
 
 
 def test_eventos_delegados_y_etiquetas(app_js, index_html):

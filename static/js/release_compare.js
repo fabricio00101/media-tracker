@@ -9,6 +9,19 @@
 // entrega en cada torrent (`size_gb`, `seeders`, `tracker`, `spanish_support`,
 // `audio_support`, `quality`, `codec`, `is_full_season`, `tech.*`). Si un
 // campo no existe o es null, se marca como no disponible (NOT_AVAILABLE).
+//
+// Rediseño de presentación (sin cambios de datos ni de comportamiento):
+// - Campos esenciales SIEMPRE visibles por release (título, resolución,
+//   fuente, video, audio, tamaño, seeders, idioma, evaluación técnica +
+//   acción de descarga); los no disponibles se marcan con NOT_AVAILABLE.
+// - Tracker, edición, BPP y notas secundarias van en un <details> accesible;
+//   no se eliminan del DOM ni del flujo.
+// - El modo detallado deja de usar una tabla de doce columnas: composición
+//   adaptable por release, sin scroll horizontal, con marca de "mejor del
+//   grupo" (solo si hay 2+ releases) y texto sr-only.
+// - Badges con pares de contraste de los tokens existentes (WCAG AA), nunca
+//   el color como único indicador; la evaluación técnica sigue identificada
+//   como ESTIMACIÓN (no medición del archivo).
 (function (root, factory) {
   "use strict";
   var api = factory();
@@ -31,10 +44,19 @@
       .replace(/'/g, "&#39;");
   }
 
+  // Escapado para valores interpolados en atributos HTML (mismas reglas:
+  // neutraliza comillas, &, < y >). `escapeHtml` ya escapa comillas; se expone
+  // con nombre explícito para atributos. Se aplica UNA vez sobre valores
+  // crudos, nunca sobre cadenas ya escapadas.
+  function escapeAttr(value) {
+    return escapeHtml(value);
+  }
+
   // --- Etiquetas visibles de los datos reales por release -------------------
   // Las claves corresponden a campos que devuelve /api/search; no hay
   // etiquetas para datos inexistentes.
   var FIELD_LABELS = {
+    resolucion: "Resolución",
     fuente: "Fuente",
     video: "Video",
     hdr: "HDR",
@@ -45,6 +67,8 @@
     bpp: "BPP",
     tech: "Evaluación técnica",
     tracker: "Tracker",
+    edicion: "Edición",
+    notas: "Notas",
   };
 
   // Marcador de campo no disponible (no es un dato inventado).
@@ -60,12 +84,16 @@
   }
 
   // Colores del veredicto de calidad estimada (mismos tokens que app.js).
+  // Pares de contraste WCAG AA de los tokens existentes ("Sala de Control"):
+  // fondo a todo color + texto `on-*` emparejado (no se diluye con /20),
+  // más siempre la etiqueta de texto y la nota de estimación (el color no es
+  // el único indicador de estado).
   var TECH_TIER_CLASSES = {
-    remux: "bg-primary-fixed/20 text-on-primary-fixed border-primary-fixed-dim",
-    excelente: "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim",
-    muy_bueno: "bg-tertiary-fixed-dim/20 text-on-tertiary-fixed-variant border-tertiary-fixed-dim",
-    correcto: "bg-secondary-fixed/20 text-on-secondary-fixed border-secondary-fixed-dim",
-    flojo: "bg-error-container/20 text-on-error-container border-error-container",
+    remux: "bg-primary-fixed text-on-primary-fixed border-primary-fixed-dim",
+    excelente: "bg-tertiary-fixed text-on-tertiary-fixed border-tertiary-fixed-dim",
+    muy_bueno: "bg-tertiary-fixed-dim text-on-tertiary-fixed-variant border-tertiary-fixed-dim",
+    correcto: "bg-secondary-fixed text-on-secondary-fixed border-secondary-fixed-dim",
+    flojo: "bg-error-container text-on-error-container border-error-container",
     sin_datos: "bg-tech-border/40 text-tech-text border-tech-secondary/60",
   };
 
@@ -153,12 +181,13 @@
   }
 
   // Chip etiquetado: solo se llama cuando hay dato disponible.
+  // (Conservado por compatibilidad; la vista usa campos etiquetados.)
   function metaChip(label, value, extraClass, title) {
     return (
-      '<span class="mt-chip px-2 py-1 flex-shrink-0 ' +
+      '<span class="mt-chip mt-badge px-2 py-1 flex-shrink-0 ' +
       (extraClass || "bg-tech-border/40 text-tech-text border-tech-secondary/60") +
       ' text-[10px] font-medium rounded border inline-flex items-center gap-1"' +
-      (title ? ' title="' + escapeHtml(title) + '"' : "") +
+      (title ? ' title="' + escapeAttr(title) + '"' : "") +
       '><span class="text-tech-secondary">' + escapeHtml(label) + "</span> " +
       escapeHtml(value) +
       "</span>"
@@ -166,16 +195,17 @@
   }
 
   // Badge de resolución derivado del título (misma lógica que app.js).
+  // Fondos a todo color + texto emparejado (contraste AA); siempre hay texto.
   function qualityBadge(title, lightSurface) {
     var text = String(title || "").toLowerCase();
     if (text.indexOf("remux") !== -1) {
-      return { cls: "bg-primary-fixed/20 text-on-primary-fixed border-primary-fixed-dim", text: "REMUX" };
+      return { cls: "bg-primary-fixed text-on-primary-fixed border-primary-fixed-dim", text: "REMUX" };
     }
     if (text.indexOf("2160p") !== -1 || text.indexOf("4k") !== -1) {
-      return { cls: "bg-secondary-fixed/20 text-on-secondary-fixed border-secondary-fixed-dim", text: "4K UHD" };
+      return { cls: "bg-secondary-fixed text-on-secondary-fixed border-secondary-fixed-dim", text: "4K UHD" };
     }
     if (text.indexOf("1080p") !== -1) {
-      return { cls: "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim", text: "1080p" };
+      return { cls: "bg-tertiary-fixed text-on-tertiary-fixed border-tertiary-fixed-dim", text: "1080p" };
     }
     if (text.indexOf("webrip") !== -1 || text.indexOf("web-dl") !== -1) {
       return { cls: neutralBadgeClasses(lightSurface), text: "WEB-DL" };
@@ -187,12 +217,12 @@
     if (!idioma) return "";
     var colorClass = neutralBadgeClasses(lightSurface);
     if (idioma === "Latino" || idioma === "Castellano") {
-      colorClass = "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim";
+      colorClass = "bg-tertiary-fixed text-on-tertiary-fixed border-tertiary-fixed-dim";
     }
     return (
       '<span class="px-2 py-1 flex-shrink-0 ' + colorClass +
       ' text-[10px] font-bold rounded border lowercase inline-flex items-center" title="Soporte de idioma detectado en el título">' +
-      '<span class="material-symbols-outlined text-[10px] mr-1">language</span>' +
+      '<span class="material-symbols-outlined text-[10px] mr-1" aria-hidden="true">language</span>' +
       escapeHtml(idioma) + "</span>"
     );
   }
@@ -200,8 +230,8 @@
   function fullSeasonBadge(d) {
     if (!d.is_full_season) return "";
     return (
-      '<span class="px-2 py-1 bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim flex-shrink-0 text-[10px] font-medium rounded border">' +
-      '<span class="material-symbols-outlined text-[10px] mr-1">star</span>Temporada Completa</span>'
+      '<span class="px-2 py-1 bg-tertiary-fixed text-on-tertiary-fixed border-tertiary-fixed-dim flex-shrink-0 text-[10px] font-medium rounded border">' +
+      '<span class="material-symbols-outlined text-[10px] mr-1" aria-hidden="true">star</span>Temporada Completa</span>'
     );
   }
 
@@ -307,14 +337,14 @@
       (lightSurface ? "text-on-surface-variant" : "text-tech-secondary") +
       ' cursor-pointer select-none">' +
       '<input type="checkbox" class="h-4 w-4 accent-primary" data-torrent-select ' +
-      'data-dedupe-key="' + escapeHtml(key) + '"' +
-      ' data-magnet="' + escapeHtml(d.magnet) + '"' +
-      ' data-titulo="' + escapeHtml(d.title || "") + '"' +
-      ' data-grupo-key="' + escapeHtml(grupoKey) + '"' +
-      ' data-obra="' + escapeHtml(grupoTitulo) + '"' +
-      ' data-temporada="' + escapeHtml(temporada) + '"' +
+      'data-dedupe-key="' + escapeAttr(key) + '"' +
+      ' data-magnet="' + escapeAttr(d.magnet) + '"' +
+      ' data-titulo="' + escapeAttr(d.title || "") + '"' +
+      ' data-grupo-key="' + escapeAttr(grupoKey) + '"' +
+      ' data-obra="' + escapeAttr(grupoTitulo) + '"' +
+      ' data-temporada="' + escapeAttr(temporada) + '"' +
       ' data-es-temporada-completa="' + (d.is_full_season ? "true" : "false") + '"' +
-      ' aria-label="' + escapeHtml(label) + '"' +
+      ' aria-label="' + escapeAttr(label) + '"' +
       (marcado ? " checked" : "") +
       "> <span>Seleccionar</span></label>"
     );
@@ -322,8 +352,10 @@
 
   // Botones de acción (copiar magnet / enviar a Deluge). Idénticos a los
   // existentes; siguen usando delegación de eventos con data-* escapados.
+  // `data-magnet-copy`, `data-magnet-deluge`, `data-role="deluge-icon"`,
+  // `.btn-text`, `bg-primary`, `text-on-primary` se conservan intactos.
   function releaseActionsHTML(d) {
-    var safeMagnet = escapeHtml(d.magnet || "");
+    var safeMagnet = escapeAttr(d.magnet || "");
     var copyBtnHTML = d.magnet
       ? '<button type="button" data-magnet-copy="' + safeMagnet + '" class="text-on-surface-variant hover:text-primary transition-colors p-3 rounded-lg bg-surface-container-low hover:bg-surface-container border border-outline-variant" title="Copiar Magnet" aria-label="Copiar magnet del release">' +
         '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>'
@@ -341,11 +373,11 @@
     var chips = [];
     if (d.fuente) chips.push(metaChip(FIELD_LABELS.fuente, d.fuente, null, "Fuente inferida del nombre"));
     if (d.video) chips.push(metaChip(FIELD_LABELS.video, d.video, null, "Resolución + códec + bits de color del backend"));
-    if (d.hdr) chips.push(metaChip(FIELD_LABELS.hdr, d.hdr, "bg-secondary-fixed/20 text-on-secondary-fixed border-secondary-fixed-dim", "Rango dinámico HDR detectado en el nombre"));
-    if (d.audio) chips.push(metaChip(FIELD_LABELS.audio, d.audio, "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim", "Formato de audio detectado en el nombre"));
+    if (d.hdr) chips.push(metaChip(FIELD_LABELS.hdr, d.hdr, "bg-secondary-fixed text-on-secondary-fixed border-secondary-fixed-dim", "Rango dinámico HDR detectado en el nombre"));
+    if (d.audio) chips.push(metaChip(FIELD_LABELS.audio, d.audio, "bg-tertiary-fixed text-on-tertiary-fixed border-tertiary-fixed-dim", "Formato de audio detectado en el nombre"));
     if (d.size_gb !== null) chips.push(metaChip(FIELD_LABELS.size, formatSizeGB(d.size_gb), null, "Tamaño del release"));
     if (d.seeders !== null) chips.push(metaChip(FIELD_LABELS.seeders, String(d.seeders), null, "Seeders reportados por el indexer"));
-    if (d.idioma) chips.push(metaChip(FIELD_LABELS.idioma, d.idioma, "bg-tertiary-fixed/20 text-on-tertiary-fixed border-tertiary-fixed-dim", "Soporte de idioma detectado en el nombre"));
+    if (d.idioma) chips.push(metaChip(FIELD_LABELS.idioma, d.idioma, "bg-tertiary-fixed text-on-tertiary-fixed border-tertiary-fixed-dim", "Soporte de idioma detectado en el nombre"));
     if (d.bpp !== null) {
       chips.push(metaChip(FIELD_LABELS.bpp, formatBpp(d), null, "Bits por píxel estimados con " + (d.mbps !== null ? "bitrate " + d.mbps + " Mbps" : "tamaño÷duración") + ". Estimación, no medición del archivo."));
     } else if (d.bpp_note) {
@@ -359,43 +391,172 @@
     return chips.join("");
   }
 
+  // ===========================================================================
+  // Presentación reorganizada (sin perder datos ni cambiar hooks funcionales)
+  //
+  // Campos ESENCIALES siempre visibles por release (título, resolución,
+  // fuente, video, audio, tamaño, seeders, idioma, evaluación técnica) +
+  // acción de descarga. Campo no disponible => NOT_AVAILABLE ("—"); nunca se
+  // inventa. Tracker, edición, BPP y notas secundarias van en un <details>
+  // accesible (nombre claro, estado nativo open/cerrado) sin salir del DOM.
+  // ===========================================================================
+
+  // Nota sr-only para marcar "mejor del grupo" sin depender solo del color.
+  function bestSrOnly(label) {
+    return '<span class="sr-only"> (' + escapeHtml(label || "Mejor del grupo") + ")</span>";
+  }
+
+  // Celda etiquetada (dt/dd) de la grilla; `valueHTML` va ya escapado.
+  function fieldHTML(label, valueHTML, extraClass) {
+    return (
+      '<div class="release-field' + (extraClass ? " " + extraClass : "") + '">' +
+      '<dt class="release-field-label">' + escapeHtml(label) + "</dt>" +
+      '<dd class="release-field-value">' + valueHTML + "</dd>" +
+      "</div>"
+    );
+  }
+
+  // "Video": cadena real del backend `releaseData().video`
+  // (resolución · códec · bits de color, solo lo entregado). La resolución
+  // también se muestra en su propio campo; no duplica datos inventados.
+  // Ausente => NOT_AVAILABLE.
+  function videoDetailText(d) {
+    return d.video ? escapeHtml(d.video) : NOT_AVAILABLE;
+  }
+
+  // Badge de evaluación técnica: etiqueta + score + ESTIMACIÓN explícita.
+  function techBadgeHTML(d, lightSurface) {
+    var cls =
+      d.tier && d.tier !== "sin_datos" && TECH_TIER_CLASSES[d.tier]
+        ? TECH_TIER_CLASSES[d.tier]
+        : neutralBadgeClasses(lightSurface);
+    var body = d.tech_label ? escapeHtml(formatTech(d)) : NOT_AVAILABLE;
+    var title = d.tier === "sin_datos"
+      ? "Sin datos suficientes para estimar la calidad técnica. Estimación, no medición del archivo."
+      : "Calidad estimada por el backend. Estimación, no medición del archivo.";
+    var estimation = d.tech_label
+      ? ' <span class="mt-estimation">estimación</span>'
+      : "";
+    return (
+      '<span class="mt-badge mt-badge-tech ' + cls + '" title="' + escapeAttr(title) + '">' +
+      body + estimation + "</span>"
+    );
+  }
+
+  // Grilla de campos esenciales; `marks` marca "mejor del grupo" (solo
+  // seeders/score; BPP marcado dentro de detalles). `bestSrOnly` + clase
+  // `is-best`: no se usa solo el color.
+  function essentialFieldsHTML(d, lightSurface, marks) {
+    marks = marks || {};
+    var seedersValue = d.seeders === null ? NOT_AVAILABLE : escapeHtml(String(d.seeders));
+    var idiomaValue = d.idioma ? spanishBadge(d.idioma, lightSurface) : NOT_AVAILABLE;
+    var techExtraClass = "release-field-tech";
+    var fields = [
+      fieldHTML(FIELD_LABELS.resolucion, d.resolution ? escapeHtml(d.resolution) : NOT_AVAILABLE),
+      fieldHTML(FIELD_LABELS.fuente, d.fuente ? escapeHtml(d.fuente) : NOT_AVAILABLE),
+      fieldHTML(FIELD_LABELS.video, videoDetailText(d)),
+      fieldHTML(FIELD_LABELS.audio, d.audio ? escapeHtml(d.audio) : NOT_AVAILABLE),
+      fieldHTML(FIELD_LABELS.size, escapeHtml(formatSizeGB(d.size_gb))),
+      fieldHTML(
+        FIELD_LABELS.seeders,
+        seedersValue + (marks.seeders ? bestSrOnly("Más seeders del grupo") : ""),
+        marks.seeders ? "is-best" : ""
+      ),
+      fieldHTML(FIELD_LABELS.idioma, idiomaValue),
+      fieldHTML(
+        FIELD_LABELS.tech,
+        techBadgeHTML(d, lightSurface) + (marks.score ? bestSrOnly("Mejor evaluación técnica del grupo") : ""),
+        techExtraClass + (marks.score ? " is-best" : "")
+      ),
+    ];
+    // HDR (DV/HDR10+/HDR10/HLG) solo si está detectado; no se afirma SDR por
+    // ausencia (no se pierde el dato actual).
+    if (d.hdr) fields.push(fieldHTML(FIELD_LABELS.hdr, escapeHtml(d.hdr), "release-field-hdr"));
+    return '<dl class="release-essentials">' + fields.join("") + "</dl>";
+  }
+
+  // <details> accesible con tracker, edición, BPP y notas secundarias.
+  // Nada se elimina del DOM; campo ausente => NOT_AVAILABLE.
+  function secondaryDetailsHTML(d, lightSurface, marks) {
+    marks = marks || {};
+    // Notas secundarias reales que entrega el backend (no se inventa nada).
+    var notes = [];
+    if (d.release_group) notes.push("Grupo: " + escapeHtml(d.release_group));
+    if (d.mbps !== null) notes.push(escapeHtml(String(d.mbps)) + " Mbps");
+    if (d.is_full_season) notes.push("Temporada completa");
+    // BPP (aquí, no entre los esenciales) con nota y marca de estimación.
+    var bppValue = escapeHtml(formatBpp(d));
+    var bppHTML = bppValue +
+      (d.bpp !== null ? ' <span class="release-secondary-note">estimación, no medición del archivo</span>' : "");
+    var bppNotes = [];
+    if (d.bpp_note) bppNotes.push(escapeHtml(d.bpp_note));
+    var bppTitle = "Bits por píxel estimados con " +
+      (d.mbps !== null ? "bitrate " + d.mbps + " Mbps" : "tamaño÷duración") +
+      ". Estimación, no medición del archivo.";
+    var bppCellHTML = '<span title="' + escapeAttr(bppTitle) + '">' + bppHTML + "</span>" +
+      (bppNotes.length ? '<span class="release-secondary-note block">' + bppNotes.join(" · ") + "</span>" : "");
+
+    var rows = [
+      fieldHTML(FIELD_LABELS.tracker, d.tracker ? escapeHtml(d.tracker) : NOT_AVAILABLE),
+      fieldHTML(FIELD_LABELS.edicion, d.edition ? escapeHtml(d.edition) : NOT_AVAILABLE),
+      fieldHTML(
+        FIELD_LABELS.bpp,
+        bppCellHTML + (marks.bpp ? bestSrOnly("Mejor BPP del grupo") : ""),
+        marks.bpp ? "is-best" : ""
+      ),
+      fieldHTML(FIELD_LABELS.notas, notes.length ? notes.join(" · ") : NOT_AVAILABLE),
+    ];
+    return (
+      '<details class="release-details">' +
+      '<summary class="release-details-summary">' +
+      '<span class="material-symbols-outlined text-[16px] release-details-icon" aria-hidden="true">tune</span>' +
+      '<span class="release-details-name">Detalles adicionales</span>' +
+      '<span class="release-details-hint">tracker · edición · BPP · notas</span>' +
+      "</summary>" +
+      '<dl class="release-secondary">' + rows.join("") + "</dl>" +
+      "</details>"
+    );
+  }
+
+  // Cabecera de identidad del release (título + badges + selección).
+  function releaseHeaderHTML(d, badge, lightSurface, seleccion, selLight) {
+    return (
+      '<div class="release-card-header">' +
+      '<div class="release-badges">' +
+      fullSeasonBadge(d) +
+      '<span class="mt-badge px-2 py-1 ' + badge.cls + ' flex-shrink-0 text-[10px] font-medium rounded border">' + escapeHtml(badge.text) + "</span>" +
+      spanishBadge(d.idioma, lightSurface) +
+      "</div>" +
+      seleccionCheckboxHTML(d, seleccion, selLight) +
+      '<h4 class="release-title" title="' + escapeAttr(d.title) + '">' + escapeHtml(d.title) + "</h4>" +
+      "</div>"
+    );
+  }
+
   // --- Vista compacta --------------------------------------------------------
+  // Tarjeta por release: identidad (título+badges+selección), grilla de
+  // esenciales, detalles expandibles y acciones separadas. Más breve que el
+  // modo detallado. Lista real (role="list"), sin tabla.
   function renderCompactTorrents(torrents, seleccion) {
     var list = (torrents || []).map(function (t) {
       var d = releaseData(t);
       var badge = qualityBadge(d.title);
       return (
-        '<li class="release-compact bg-tech-surface rounded-lg p-2.5 border border-tech-border">' +
-        seleccionCheckboxHTML(d, seleccion) +
-        '<div class="flex flex-wrap items-center gap-2 mb-1.5">' +
-        fullSeasonBadge(d) +
-        '<span class="px-2 py-1 ' + badge.cls + ' flex-shrink-0 text-[10px] font-medium rounded border">' + escapeHtml(badge.text) + "</span>" +
-        spanishBadge(d.idioma) +
-        "</div>" +
-        '<p class="text-body-sm text-tech-secondary mb-1.5 break-words" title="' + escapeHtml(d.title) + '">' + escapeHtml(d.title) + "</p>" +
-        '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">' + requiredChipsHTML(d) + "</div>" +
-        (d.tracker
-          ? '<p class="text-xs text-tech-secondary mb-1.5 truncate"><span class="material-symbols-outlined text-[12px] mr-1" aria-hidden="true">server</span>' + escapeHtml(d.tracker) + "</p>"
-          : "") +
-        '<div class="flex flex-wrap items-center gap-2">' + releaseActionsHTML(d) + "</div>" +
+        '<li class="release-compact release-card release-card-compact bg-tech-surface rounded-lg p-2.5 border border-tech-border">' +
+        releaseHeaderHTML(d, badge, false, seleccion, false) +
+        essentialFieldsHTML(d, false, null) +
+        secondaryDetailsHTML(d, false, null) +
+        '<div class="release-actions flex flex-wrap items-center gap-2">' + releaseActionsHTML(d) + "</div>" +
         "</li>"
       );
     }).join("");
     return '<ul class="release-list-compact flex flex-col gap-2" role="list">' + list + "</ul>";
   }
 
-  // --- Vista detallada: tabla de comparación por grupo ----------------------
-  function cell(content, extraClass, isBest, bestLabel) {
-    return (
-      '<td class="px-2.5 py-2 align-top text-xs border-t border-tech-border ' +
-      (extraClass || "") +
-      (isBest ? " font-semibold ring-1 ring-inset ring-tertiary-fixed-dim" : "") +
-      '">' + content +
-      (isBest ? '<span class="sr-only"> (' + escapeHtml(bestLabel || "Mejor del grupo") + ")</span>" : "") +
-      "</td>"
-    );
-  }
-
+  // --- Vista detallada: composición adaptable por release (sin tabla) --------
+  // Mantiene comparabilidad: misma información + marca de "mejor del grupo"
+  // (sr-only + clase is-best; requiere 2+ releases). NO usa tabla de doce
+  // columnas; NO requiere scroll horizontal; no se pierde ningún dato.
   function renderDetailedTorrents(torrents, captionTitle, seleccion) {
     var items = (torrents || []).map(function (t) { return releaseData(t); });
     if (items.length === 0) return "";
@@ -412,79 +573,30 @@
       return items.length > 1 && value !== null && bestValue !== null && value === bestValue;
     };
 
-    var rows = items.map(function (d) {
+    var cards = items.map(function (d) {
       var badge = qualityBadge(d.title, true);
-      var hdrCell = d.hdr ? escapeHtml(d.hdr) : NOT_AVAILABLE;
-      var audioCell = d.audio ? escapeHtml(d.audio) : NOT_AVAILABLE;
-      var idiomaCell = d.idioma ? spanishBadge(d.idioma, true) : NOT_AVAILABLE;
-      var fuenteCell = d.fuente ? escapeHtml(d.fuente) : NOT_AVAILABLE;
-      var videoCell = d.video ? escapeHtml(d.video) : NOT_AVAILABLE;
-      var sizeCell = escapeHtml(formatSizeGB(d.size_gb));
-      var seedersCell = d.seeders === null ? NOT_AVAILABLE : escapeHtml(String(d.seeders));
-      var bppCell = escapeHtml(formatBpp(d));
-      if (d.bpp_note) bppCell += '<span class="block text-[10px] text-on-surface-variant">' + escapeHtml(d.bpp_note) + "</span>";
-      var techCell = escapeHtml(formatTech(d));
-      var techClass =
-        d.tier && d.tier !== "sin_datos" && TECH_TIER_CLASSES[d.tier]
-          ? TECH_TIER_CLASSES[d.tier]
-          : neutralBadgeClasses(true);
-      var trackerCell = d.tracker ? escapeHtml(d.tracker) : NOT_AVAILABLE;
-
-      var extras = [];
-      if (d.edition) extras.push(escapeHtml(d.edition));
-      if (d.release_group) extras.push("Grupo: " + escapeHtml(d.release_group));
-      if (d.mbps !== null) extras.push(escapeHtml(String(d.mbps)) + " Mbps");
-      if (d.is_full_season) extras.push("Temporada completa");
-      var extrasHTML = extras.length
-        ? '<span class="block text-[10px] text-on-surface-variant mt-1">' + extras.join(" · ") + "</span>"
-        : "";
-
+      var marks = {
+        seeders: tied(d.seeders, best.seeders),
+        bpp: tied(d.bpp, best.bpp),
+        score: tied(d.score, best.score),
+      };
       return (
-        "<tr>" +
-        '<th scope="row" class="px-2.5 py-2 align-top text-xs border-t border-tech-border text-left font-medium text-on-surface break-words min-w-[14rem]">' +
-        '<span class="inline-flex flex-wrap items-center gap-1.5 mb-1">' +
-        '<span class="px-2 py-1 ' + badge.cls + ' flex-shrink-0 text-[10px] font-medium rounded border">' + escapeHtml(badge.text) + "</span>" +
-        fullSeasonBadge(d) +
-        "</span>" +
-        seleccionCheckboxHTML(d, seleccion, true) +
-        '<span class="block mt-1">' + escapeHtml(d.title) + "</span>" +
-        extrasHTML +
-        "</th>" +
-        cell(fuenteCell) +
-        cell(videoCell) +
-        cell(hdrCell) +
-        cell(audioCell) +
-        cell(sizeCell) +
-        cell(seedersCell, "", tied(d.seeders, best.seeders), "Más seeders del grupo") +
-        cell(idiomaCell) +
-        cell(bppCell, "", tied(d.bpp, best.bpp), "Mejor BPP del grupo") +
-        cell(techCell, techClass + " rounded", tied(d.score, best.score), "Mejor evaluación técnica del grupo") +
-        cell(trackerCell) +
-        '<td class="px-2.5 py-2 align-top border-t border-tech-border"><div class="flex flex-wrap items-center gap-2 min-w-[10rem]">' + releaseActionsHTML(d) + "</div></td>" +
-        "</tr>"
+        '<li class="release-card release-card-detailed">' +
+        releaseHeaderHTML(d, badge, true, seleccion, true) +
+        essentialFieldsHTML(d, true, marks) +
+        secondaryDetailsHTML(d, true, marks) +
+        '<div class="release-actions flex flex-wrap items-center gap-2">' + releaseActionsHTML(d) + "</div>" +
+        "</li>"
       );
     }).join("");
 
     return (
-      '<div class="release-compare-wrap overflow-x-auto" role="region" aria-label="Comparación de releases del grupo" tabindex="0">' +
-      '<table class="release-compare w-full border-collapse text-on-surface bg-surface-container-low rounded-lg">' +
-      '<caption class="text-left text-xs text-on-surface-variant mb-2">Comparación de releases' +
+      '<div class="release-compare-wrap" role="region" aria-label="Comparación de releases del grupo" tabindex="0">' +
+      '<p class="release-compare-caption">Comparación de releases' +
       (captionTitle ? " de " + escapeHtml(captionTitle) : "") +
-      ". Los campos no entregados por el backend se marcan " + NOT_AVAILABLE + ". Las estimaciones técnicas no son mediciones del archivo.</caption>" +
-      "<thead><tr>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">Release</th>' +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.fuente + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.video + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.hdr + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.audio + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.size + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.seeders + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.idioma + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.bpp + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.tech + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">' + FIELD_LABELS.tracker + "</th>" +
-      '<th scope="col" class="px-2.5 py-2 text-left text-[11px] uppercase tracking-wide">Acciones</th>' +
-      "</tr></thead><tbody>" + rows + "</tbody></table></div>"
+      ". Los campos no entregados por el backend se marcan " + NOT_AVAILABLE + ". Las estimaciones técnicas no son mediciones del archivo.</p>" +
+      '<ul class="release-list release-list-detailed release-compare text-on-surface bg-surface-container-low rounded-lg" role="list">' + cards + "</ul>" +
+      "</div>"
     );
   }
 
@@ -500,6 +612,7 @@
 
   return {
     escapeHtml: escapeHtml,
+    escapeAttr: escapeAttr,
     FIELD_LABELS: FIELD_LABELS,
     NOT_AVAILABLE: NOT_AVAILABLE,
     VIEW_MODES: VIEW_MODES,

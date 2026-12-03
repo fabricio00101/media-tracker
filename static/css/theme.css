@@ -700,3 +700,298 @@ button.view-mode-btn.active:focus-visible {
     padding-left: 1.25rem;
   }
 }
+
+
+/* ==========================================================================
+   Tarjetas de releases (vista compacta / detallada) — presentación reordenada.
+   Solo usa tokens existentes de la paleta experimental "Sala de Control".
+   Jerarquía: identidad (título+badges+selección) / esenciales / detalles /
+   acciones. Contraste WCAG AA, sin scroll horizontal, todo envuelve.
+   ========================================================================== */
+
+.release-list-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.release-list-detailed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+.release-compare-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.release-compare-caption {
+  margin: 0 0 0.5rem;
+  padding: 0 0.75rem;
+  color: var(--mt-on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.release-compare {
+  max-width: 100%;
+}
+
+/* Tarjeta por release: nunca desborda horizontalmente; texto siempre envuelve. */
+.release-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.release-card * {
+  min-width: 0;
+}
+
+.release-card-compact {
+  display: flex;
+  flex-direction: column;
+}
+
+.release-card-detailed {
+  padding: 0.75rem;
+  border: 1px solid var(--mt-outline-variant);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface-container);
+  box-shadow: var(--mt-shadow-control);
+}
+
+/* --- Identidad del release ------------------------------------------------ */
+.release-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.release-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.release-title {
+  margin: 0;
+  color: var(--mt-on-surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.release-card-detailed .release-title {
+  font-size: 1rem;
+}
+
+.mt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mt-badge-tech {
+  flex-wrap: wrap;
+}
+
+/* La evaluación técnica siempre se identifica como estimación (no solo color). */
+.mt-estimation {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* --- Campos esenciales: grilla ordenada, separada por superficies --------- */
+.release-essentials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem;
+  border: 1px solid var(--mt-outline-variant);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface-container);
+}
+
+.release-field {
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--mt-outline-variant);
+  border-radius: var(--mt-radius-sm);
+  background: var(--mt-surface-container-low);
+}
+
+.release-field-label {
+  display: block;
+  margin: 0 0 0.2rem;
+  color: var(--mt-on-surface-variant);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.release-field-value {
+  display: block;
+  margin: 0;
+  color: var(--mt-on-surface);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Marcador de "mejor del grupo": no depende solo del color (sr-only + borde). */
+.release-field.is-best {
+  border-color: var(--mt-tertiary-fixed-dim);
+  box-shadow: inset 0 0 0 1px var(--mt-tertiary-fixed-dim);
+}
+
+.release-field.is-best .release-field-value {
+  font-weight: 600;
+}
+
+/* --- Detalles expandibles (tracker / edición / BPP / notas) --------------- */
+.release-details {
+  margin: 0.6rem 0 0;
+  border: 1px solid var(--mt-outline-variant);
+  border-radius: var(--mt-radius-md);
+  background: var(--mt-surface-container-low);
+}
+
+.release-details-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  color: var(--mt-on-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+
+.release-details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.release-details-summary:hover {
+  background: var(--mt-surface-container);
+  border-radius: var(--mt-radius-md);
+}
+
+.release-details-icon {
+  color: var(--mt-on-surface-variant);
+}
+
+.release-details-name {
+  overflow-wrap: anywhere;
+}
+
+.release-details-hint {
+  color: var(--mt-on-surface-variant);
+  font-size: 0.65rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.release-details[open] > .release-details-summary {
+  border-bottom: 1px solid var(--mt-outline-variant);
+  border-radius: var(--mt-radius-md) var(--mt-radius-md) 0 0;
+}
+
+.release-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.6rem 0.65rem 0.65rem;
+}
+
+.release-secondary .release-field {
+  background: var(--mt-surface-container);
+}
+
+.release-secondary-note {
+  color: var(--mt-on-surface-variant);
+  font-size: 0.65rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* --- Acciones separadas --------------------------------------------------- */
+.release-actions {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--mt-outline-variant);
+  min-width: 0;
+}
+
+.release-actions > * {
+  max-width: 100%;
+}
+
+.release-actions .material-symbols-outlined {
+  flex-shrink: 0;
+}
+
+/* --- Selección múltiple --------------------------------------------------- */
+.mt-select {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* --- Adaptación responsive: menos columnas en pantallas estrechas --------- */
+@media (min-width: 640px) {
+  .release-essentials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .release-secondary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .release-essentials {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .release-essentials,
+  .release-secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .release-actions .btn-text {
+    overflow-wrap: anywhere;
+  }
+}

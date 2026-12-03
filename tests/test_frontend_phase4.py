@@ -57,8 +57,8 @@ def test_seleccion_escapada_sin_handlers_inline(rc_js, app_js):
     for prohibido in ("onclick=", "onerror=", "onload=", "onmouseover="):
         assert prohibido not in rc_js
         assert prohibido not in app_js
-    # atributos data-* escapados
-    assert "escapeHtml(d.magnet" in rc_js or "escapeHtml(d.magnet)" in rc_js
+    # atributos data-* escapados (escapeAttr ≡ escapeHtml; neutraliza & < > " ')
+    assert "escapeAttr(d.magnet" in rc_js or "escapeAttr(d.magnet)" in rc_js
     # resultados dinámicos por textContent, no innerHTML sin escapar
     assert "textContent" in app_js
 

@@ -103,7 +103,7 @@ rc.renderCompactTorrents([completo]);
 check(JSON.stringify(completo) === antes, "no muta los torrents de entrada");
 
 // ===========================================================================
-// Vista detallada: tabla de comparación accesible
+// Vista detallada: tarjetas accesibles por release (sin tabla)
 // ===========================================================================
 const otro = Object.assign({}, completo, {
   title: "Pelicula.2024.2160p.WEB-DL.HEVC",
@@ -113,11 +113,39 @@ const otro = Object.assign({}, completo, {
 });
 const detailed = rc.renderDetailedTorrents([completo, otro], "Pelicula");
 
-check(detailed.includes("<table"), "detallada: renderiza tabla");
-check(detailed.includes('<caption'), "detallada: caption");
-check(detailed.includes('scope="col"'), "detallada: encabezados de columna scope=col");
-check(detailed.includes('scope="row"'), "detallada: encabezado de fila scope=row");
-check(detailed.includes("overflow-x-auto"), "detallada: responsive (scroll horizontal)");
+// Modo detallado rediseñado: composición adaptable por release, sin tabla de
+// 12 columnas ni scroll horizontal. La estructura accesible se conserva.
+check(
+  detailed.includes('class="release-compare-wrap"') &&
+    detailed.includes("<ul") &&
+    detailed.includes('role="list"') &&
+    detailed.includes('<li class="release-card release-card-detailed"') &&
+    !detailed.includes("<table"),
+  "detallada: renderiza tarjetas <ul role=list> + <li>, no tabla"
+);
+check(
+  /<p class="release-compare-caption">/.test(detailed) &&
+    detailed.includes("Comparación de releases") &&
+    !detailed.includes("<caption"),
+  "detallada: caption -> p.release-compare-caption"
+);
+check(
+  detailed.includes("<dt") &&
+    detailed.includes('class="release-field-label"') &&
+    !detailed.includes('scope="col"') &&
+    !detailed.includes("<th"),
+  "detallada: encabezados de campo <dt class=release-field-label> (sin scope=col/<th)"
+);
+check(
+  detailed.includes('<h4 class="release-title"') &&
+    !detailed.includes('scope="row"') &&
+    !detailed.includes("<th"),
+  "detallada: encabezado de fila -> <h4 class=release-title> (sin scope=row/<th)"
+);
+check(
+  !detailed.includes("overflow-x-auto") && !detailed.includes("<table"),
+  "detallada: sin scroll horizontal (no overflow-x-auto, no tabla)"
+);
 check(detailed.includes('role="region"') && detailed.includes('tabindex="0"'), "detallada: región accesible por teclado");
 check(detailed.includes("data-magnet-copy=") && detailed.includes("data-magnet-deluge="), "detallada: acciones preservadas");
 check(!/onclick=|onerror=|onload=|onmouseover=/i.test(detailed), "detallada: sin handlers inline");
@@ -161,7 +189,20 @@ check(compact.includes("DTS-HD / X") || compact.includes("DTS-HD MA"), "compacta
 // compacta solo muestra lo disponible (no inventa campos)
 const compactVacio = rc.renderCompactTorrents([{ title: "Solo título" }]);
 check(!compactVacio.includes("HDR"), "compacta: HDR ausente no se inventa");
-check(!compactVacio.includes("BPP"), "compacta: BPP ausente no se inventa");
+// BPP ya no se omite si no hay dato: etiqueta BPP + "—" en <details>, nunca valor inventado.
+const bppField = (
+  compactVacio.match(/<dt class="release-field-label">BPP<\/dt><dd class="release-field-value">[\s\S]*?<\/dd>/) ||
+  [""]
+)[0];
+check(
+  compactVacio.includes('<details class="release-details">') &&
+    compactVacio.includes('<dt class="release-field-label">BPP</dt>') &&
+    bppField.includes(rc.NOT_AVAILABLE) &&
+    !/>\s*0(\.0+)?\s*</.test(bppField) &&
+    !bppField.includes("0.000") &&
+    !/BPP<\/dt><dd[^>]*>\s*0(\.0+)?\s*</.test(compactVacio),
+  "compacta: BPP ausente => etiqueta BPP con " + rc.NOT_AVAILABLE + " en <details>, no se inventa valor"
+);
 
 // ===========================================================================
 // Escapado seguro antes de insertar HTML dinámico
@@ -196,8 +237,22 @@ check(rc.escapeHtml("a & b").includes("&amp;"), "& escapado");
 // renderTorrentsForGroup: dispatch por modo + no muta + lista vacía segura
 // ===========================================================================
 check(rc.renderTorrentsForGroup([completo], "compacta", "T").includes("release-list-compact"), "dispatch compacta");
-check(rc.renderTorrentsForGroup([completo], "detallada", "T").includes("<table"), "dispatch detallada");
-check(rc.renderTorrentsForGroup([completo], "otro", "T").includes("<table"), "modo desconocido => detallada");
+const dispatchDetallada = rc.renderTorrentsForGroup([completo], "detallada", "T");
+check(
+  dispatchDetallada.includes("release-compare-wrap") &&
+    dispatchDetallada.includes("release-card-detailed") &&
+    dispatchDetallada.includes("<li") &&
+    !dispatchDetallada.includes("<table"),
+  "dispatch detallada"
+);
+const dispatchDesconocido = rc.renderTorrentsForGroup([completo], "otro", "T");
+check(
+  dispatchDesconocido.includes("release-compare-wrap") &&
+    dispatchDesconocido.includes("release-card-detailed") &&
+    dispatchDesconocido.includes("<li") &&
+    !dispatchDesconocido.includes("<table"),
+  "modo desconocido => detallada"
+);
 check(rc.renderTorrentsForGroup([], "detallada", "T") === "", "lista vacía detallada => vacío");
 check(rc.renderTorrentsForGroup([], "compacta", "T").includes("release-list-compact"), "lista vacía compacta segura");
 check(rc.renderTorrentsForGroup(null, "detallada", "T") === "", "null seguro");
