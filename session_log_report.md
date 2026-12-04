@@ -1,1 +1,0 @@
-# Informe de Calidad y Cobertura de Tests - Media Tracker
